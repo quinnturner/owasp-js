@@ -1,6 +1,7 @@
 {
   "name": "owasp",
-  "version": "1.2.0",
+  "version": "2.0.0",
+  "description": "Typed helper functions for the event vocabulary in the OWASP Application Logging Vocabulary Cheat Sheet.",
   "keywords": [
     "logging",
     "owasp",
@@ -20,6 +21,7 @@
     "vocab"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./dom": {
       "import": {
@@ -48,7 +50,8 @@
   },
   "scripts": {
     "check": "oxlint . && oxfmt .",
-    "build": "tsdown --config tsdown.config.ts"
+    "build": "tsdown --config tsdown.config.ts",
+    "prepublishOnly": "node -e \"if (!require('node:fs').existsSync('vocab/index.js')) { console.error('Build output is not staged at the package root. Publish through the release workflow instead of running npm publish locally.'); process.exit(1); }\""
   },
   "dependencies": {
     "type-fest": "^6.0.3"
