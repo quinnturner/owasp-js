@@ -41,7 +41,7 @@ export function sensitive_create<U extends string | number | bigint, F extends s
  * ```ts
  * const userId = "joebob1";
  * const fileOrObject = "/users/admin/some/important/path";
- * logger.info({ event: sensitive_read(userId, fileOrObject) }, `User ${userId} read file ${fileOrObject}`);
+ * logger.warn({ event: sensitive_read(userId, fileOrObject) }, `User ${userId} read file ${fileOrObject}`);
  * ```
  * @example
  * ```json
@@ -49,7 +49,7 @@ export function sensitive_create<U extends string | number | bigint, F extends s
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
  * 	"event": "sensitive_read:joebob1, /users/admin/some/important/path",
- * 	"level": "INFO",
+ * 	"level": "WARN",
  * 	"description": "User joebob1 read file /users/admin/some/important/path",
  * 	"requestId": "df064296-507f-46e3-8384-bb14966cd2bc"
  * }

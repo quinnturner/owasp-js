@@ -161,7 +161,9 @@ export function authn_login_lock<
   U extends string | number | bigint,
   R extends string | number | bigint,
 >(userId: U, reason: R): `authn_login_lock:${U},${R}`;
-export function authn_login_lock<U extends string>(userId: U): `authn_login_lock:${U}`;
+export function authn_login_lock<U extends string | number | bigint>(
+  userId: U,
+): `authn_login_lock:${U}`;
 export function authn_login_lock<U extends string, R extends string | number | bigint>(
   userId: U,
   reason?: R,
@@ -201,21 +203,21 @@ export function authn_password_change<U extends string | number | bigint>(userId
 /**
  * An attempt to change a password that failed. May also trigger other events such as {@link authn_login_lock}
  *
- * **Level:** `INFO`
+ * **Level:** `CRITICAL`
  *
  * @example
  * ```ts
  * const userId = "joebob1";
- * logger.info({ event: authn_password_change_fail(userId) }, `User ${userId} failed to changing their password`);
+ * logger.critical({ event: authn_password_change_fail(userId) }, `User ${userId} failed to change their password`);
  * ```
  * @example
  * ```json
  * {
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
- * 	"event": "authn_password_change:joebob1",
- * 	"level": "INFO",
- * 	"description": "User joebob1 failed to changing their password",
+ * 	"event": "authn_password_change_fail:joebob1",
+ * 	"level": "CRITICAL",
+ * 	"description": "User joebob1 failed to change their password",
  * 	"requestId": "e5c80286-e7b4-4add-ab67-24ce28c7f187"
  * }
  * ```
@@ -235,7 +237,7 @@ export function authn_password_change_fail<U extends string | number | bigint>(u
  * const userId = "joebob1";
  * const location1 = "US-OR";
  * const location2 = "CN-SH";
- * logger.info({ event: authn_impossible_travel(userId, location1, location2) }, `User ${userId} has accessed the application in two distant cities at the same time`);
+ * logger.critical({ event: authn_impossible_travel(userId, location1, location2) }, `User ${userId} has accessed the application in two distant cities at the same time`);
  * ```
  * @example
  * ```json

@@ -4,7 +4,7 @@ import {
   sys_crash,
   sys_monitor_disabled,
   sys_monitor_enabled,
-  sys_restarted,
+  sys_restart,
   sys_shutdown,
   sys_startup,
 } from "./system-events.js";
@@ -49,25 +49,25 @@ describe("sys_shutdown", () => {
   });
 });
 
-describe("sys_restarted", () => {
+describe("sys_restart", () => {
   it("should return the correct system restart event string", () => {
     const userId = "123";
     const expected = "sys_restart:123";
-    const result = sys_restarted(userId);
+    const result = sys_restart(userId);
     expect(result).toEqual(expected);
   });
 
   it("should return the correct system restart event string with a number", () => {
     const userId = 456;
     const expected = "sys_restart:456";
-    const result = sys_restarted(userId);
+    const result = sys_restart(userId);
     expect(result).toEqual(expected);
   });
 
   it("should return the correct system restart event string with a bigint", () => {
     const userId = BigInt(789);
     const expected = "sys_restart:789";
-    const result = sys_restarted(userId);
+    const result = sys_restart(userId);
     expect(result).toEqual(expected);
   });
 });

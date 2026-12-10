@@ -20,7 +20,7 @@
  * 	"requestId": "27939458-b680-4132-925f-4dc38678b4b2"
  * }
  * ```
- * @see [OWASP Logging Vocabulary Cheat Sheet - sys_startup](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_shutdownuserid)
+ * @see [OWASP Logging Vocabulary Cheat Sheet - sys_startup](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_startupuserid)
  */
 export function sys_startup<U extends string | number | bigint>(userId: U) {
   return `sys_startup:${userId}` as const;
@@ -63,7 +63,7 @@ export function sys_shutdown<U extends string | number | bigint>(userId: U) {
  * @example
  * ```ts
  * const userId = "joebob1";
- * logger.warn({ event: sys_restarted(userId) }, `User ${userId} initiated a restart`);
+ * logger.warn({ event: sys_restart(userId) }, `User ${userId} initiated a restart`);
  * ```
  * @example
  * ```json
@@ -76,9 +76,9 @@ export function sys_shutdown<U extends string | number | bigint>(userId: U) {
  * 	"requestId": "1e7b4e37-7acd-4d08-89e9-8a9b07de6a90"
  * }
  * ```
- * @see [OWASP Logging Vocabulary Cheat Sheet - sys_restarted](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_restartuserid)
+ * @see [OWASP Logging Vocabulary Cheat Sheet - sys_restart](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_restartuserid)
  */
-export function sys_restarted<U extends string | number | bigint>(userId: U) {
+export function sys_restart<U extends string | number | bigint>(userId: U) {
   return `sys_restart:${userId}` as const;
 }
 

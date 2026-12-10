@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import {
   session_created,
   session_expired,
+  session_logout,
   session_renewed,
   session_use_after_expire,
 } from "./session-management.js";
@@ -73,6 +74,35 @@ describe("session_expired", () => {
     const result = session_expired(userId, reason);
 
     expect(result).toBe(expected);
+  });
+});
+
+describe("session_logout", () => {
+  it("should return the correct session string", () => {
+    const userId = "123";
+    const expected = "session_logout:123";
+
+    const result = session_logout(userId);
+
+    expect(result).toEqual(expected);
+  });
+
+  it("should return the correct session string for numeric userId", () => {
+    const userId = 456;
+    const expected = "session_logout:456";
+
+    const result = session_logout(userId);
+
+    expect(result).toEqual(expected);
+  });
+
+  it("should return the correct session string for bigint userId", () => {
+    const userId = BigInt(789);
+    const expected = "session_logout:789";
+
+    const result = session_logout(userId);
+
+    expect(result).toEqual(expected);
   });
 });
 
