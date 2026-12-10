@@ -22,11 +22,11 @@
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - authz_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authz_failuseridresource)
  */
-export function authz_fail<
-	U extends string | number | bigint,
-	R extends string | number | bigint,
->(userId: U, resource: R) {
-	return `authz_fail:${userId},${resource}` as const;
+export function authz_fail<U extends string | number | bigint, R extends string | number | bigint>(
+  userId: U,
+  resource: R,
+) {
+  return `authz_fail:${userId},${resource}` as const;
 }
 
 /**
@@ -55,11 +55,11 @@ export function authz_fail<
  * @see [OWASP Logging Vocabulary Cheat Sheet - authz_change](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authz_changeuseridfromto)
  */
 export function authz_change<
-	U extends string | number | bigint,
-	F extends string | number | bigint,
-	T extends string | number | bigint,
+  U extends string | number | bigint,
+  F extends string | number | bigint,
+  T extends string | number | bigint,
 >(userId: U, from: F, to: T) {
-	return `authz_change:${userId},${from},${to}` as const;
+  return `authz_change:${userId},${from},${to}` as const;
 }
 
 /**
@@ -89,9 +89,9 @@ export function authz_change<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - authz_admin](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authz_changeuseridfromto)
  */
-export function authz_admin<
-	U extends string | number | bigint,
-	E extends string,
->(userId: U, event: E) {
-	return `authz_admin:${userId},${event}` as const;
+export function authz_admin<U extends string | number | bigint, E extends string>(
+  userId: U,
+  event: E,
+) {
+  return `authz_admin:${userId},${event}` as const;
 }

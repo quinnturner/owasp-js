@@ -23,12 +23,12 @@
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sensitive_create](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sensitive_createuseridfileobject)
  */
-export function sensitive_create<
-	U extends string | number | bigint,
-	F extends string,
->(userId: U, fileOrObject: F) {
-	// The space is intentional, based on the OWASP example.
-	return `sensitive_create:${userId}, ${fileOrObject}` as const;
+export function sensitive_create<U extends string | number | bigint, F extends string>(
+  userId: U,
+  fileOrObject: F,
+) {
+  // The space is intentional, based on the OWASP example.
+  return `sensitive_create:${userId}, ${fileOrObject}` as const;
 }
 
 /**
@@ -56,12 +56,12 @@ export function sensitive_create<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sensitive_read](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sensitive_readuseridfileobject)
  */
-export function sensitive_read<
-	U extends string | number | bigint,
-	F extends string,
->(userId: U, fileOrObject: F) {
-	// The space is intentional, based on the OWASP example.
-	return `sensitive_read:${userId}, ${fileOrObject}` as const;
+export function sensitive_read<U extends string | number | bigint, F extends string>(
+  userId: U,
+  fileOrObject: F,
+) {
+  // The space is intentional, based on the OWASP example.
+  return `sensitive_read:${userId}, ${fileOrObject}` as const;
 }
 
 /**
@@ -90,11 +90,11 @@ export function sensitive_read<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sensitive_update](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sensitive_updateuseridfileobject)
  */
-export function sensitive_update<
-	U extends string | number | bigint,
-	F extends string,
->(userId: U, fileOrObject: F) {
-	return `sensitive_update:${userId}, ${fileOrObject}` as const;
+export function sensitive_update<U extends string | number | bigint, F extends string>(
+  userId: U,
+  fileOrObject: F,
+) {
+  return `sensitive_update:${userId}, ${fileOrObject}` as const;
 }
 
 /**
@@ -124,9 +124,9 @@ export function sensitive_update<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sensitive_delete](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sensitive_deleteuseridfileobject)
  */
-export function sensitive_delete<
-	U extends string | number | bigint,
-	F extends string,
->(userId: U, fileOrObject: F) {
-	return `sensitive_delete:${userId}, ${fileOrObject}` as const;
+export function sensitive_delete<U extends string | number | bigint, F extends string>(
+  userId: U,
+  fileOrObject: F,
+) {
+  return `sensitive_delete:${userId}, ${fileOrObject}` as const;
 }

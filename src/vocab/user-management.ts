@@ -28,33 +28,28 @@ import type { Join } from "type-fest";
  * @see [OWASP Logging Vocabulary Cheat Sheet - user_created](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#user_createduseridnewuseridattributesonetwothree)
  */
 export function user_created<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
 >(userId: U, newUserId: N, role: R): `user_created:${U},${N},${R}`;
 export function user_created<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
-	A extends readonly string[],
->(
-	userId: U,
-	newUserId: N,
-	role: R,
-	attributes: A,
-): `user_created:${U},${N},${R}:${Join<A, ",">}`;
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
+  A extends readonly string[],
+>(userId: U, newUserId: N, role: R, attributes: A): `user_created:${U},${N},${R}:${Join<A, ",">}`;
 export function user_created<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
-	A extends readonly string[],
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
+  A extends readonly string[],
 >(userId: U, newUserId: N, role: R, attributes?: A) {
-	if (attributes === undefined) {
-		return `user_created:${userId},${newUserId},${role}` as const;
-	}
-	return `user_created:${userId},${newUserId},${role}:${
-		attributes.join(",") as Join<A, ",">
-	}` as const;
+  if (attributes === undefined) {
+    return `user_created:${userId},${newUserId},${role}` as const;
+  }
+  return `user_created:${userId},${newUserId},${role}:${
+    attributes.join(",") as Join<A, ",">
+  }` as const;
 }
 
 /**
@@ -85,33 +80,28 @@ export function user_created<
  * @see [OWASP Logging Vocabulary Cheat Sheet - user_updated](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#user_updateduseridonuseridattributesonetwothree)
  */
 export function user_updated<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
 >(userId: U, newUserId: N, role: R): `user_updated:${U},${N},${R}`;
 export function user_updated<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
-	A extends readonly string[],
->(
-	userId: U,
-	newUserId: N,
-	role: R,
-	attributes: A,
-): `user_updated:${U},${N},${R}:${Join<A, ",">}`;
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
+  A extends readonly string[],
+>(userId: U, newUserId: N, role: R, attributes: A): `user_updated:${U},${N},${R}:${Join<A, ",">}`;
 export function user_updated<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
-	R extends string,
-	A extends readonly string[],
+  U extends string | number | bigint,
+  N extends string | number | bigint,
+  R extends string,
+  A extends readonly string[],
 >(userId: U, newUserId: N, role: R, attributes?: A) {
-	if (attributes === undefined) {
-		return `user_updated:${userId},${newUserId},${role}` as const;
-	}
-	return `user_updated:${userId},${newUserId},${role}:${
-		attributes.join(",") as Join<A, ",">
-	}` as const;
+  if (attributes === undefined) {
+    return `user_updated:${userId},${newUserId},${role}` as const;
+  }
+  return `user_updated:${userId},${newUserId},${role}:${
+    attributes.join(",") as Join<A, ",">
+  }` as const;
 }
 
 /**
@@ -141,10 +131,10 @@ export function user_updated<
  * @see [OWASP Logging Vocabulary Cheat Sheet - user_archived](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#user_archiveduseridonuserid)
  */
 export function user_archived<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
+  U extends string | number | bigint,
+  N extends string | number | bigint,
 >(userId: U, archivedUserId: N) {
-	return `user_archived:${userId},${archivedUserId}` as const;
+  return `user_archived:${userId},${archivedUserId}` as const;
 }
 
 /**
@@ -174,8 +164,8 @@ export function user_archived<
  * @see [OWASP Logging Vocabulary Cheat Sheet - user_deleted](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#user_deleteduseridonuserid)
  */
 export function user_deleted<
-	U extends string | number | bigint,
-	N extends string | number | bigint,
+  U extends string | number | bigint,
+  N extends string | number | bigint,
 >(userId: U, deletedUserId: N) {
-	return `user_deleted:${userId},${deletedUserId}` as const;
+  return `user_deleted:${userId},${deletedUserId}` as const;
 }

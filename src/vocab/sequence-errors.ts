@@ -22,5 +22,5 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - sequence_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sequence_failuserid)
  */
 export function sequence_fail<U extends string | number | bigint>(userId: U) {
-	return `sequence_fail:${userId}` as const;
+  return `sequence_fail:${userId}` as const;
 }

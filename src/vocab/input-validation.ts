@@ -25,9 +25,9 @@
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - input_validation_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#input-validation-input)
  */
-export function input_validation_fail<
-	F extends string,
-	U extends string | number | bigint,
->(field: F, userId: U) {
-	return `input_validation_fail:${field},${userId}` as const;
+export function input_validation_fail<F extends string, U extends string | number | bigint>(
+  field: F,
+  userId: U,
+) {
+  return `input_validation_fail:${field},${userId}` as const;
 }

@@ -26,11 +26,11 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - privilege_permissions_changed](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#privilege_permissions_changeduseridfileobjectfromleveltolevel)
  */
 export function privilege_permissions_changed<
-	U extends string | number | bigint,
-	F extends string,
-	FL extends string,
-	TL extends string,
+  U extends string | number | bigint,
+  F extends string,
+  FL extends string,
+  TL extends string,
 >(userId: U, fileOrObject: F, fromLevel: FL, toLevel: TL) {
-	// The space is intentional, based on the OWASP example.
-	return `malicious_direct:${userId}, ${fileOrObject},${fromLevel},${toLevel}` as const;
+  // The space is intentional, based on the OWASP example.
+  return `malicious_direct:${userId}, ${fileOrObject},${fromLevel},${toLevel}` as const;
 }

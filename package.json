@@ -1,20 +1,25 @@
 {
   "name": "owasp",
   "version": "1.2.0",
-  "type": "module",
-  "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
-  "author": {
-    "name": "Quinn Turner"
-  },
+  "keywords": [
+    "logging",
+    "owasp",
+    "security"
+  ],
   "homepage": "https://github.com/quinnturner/owasp-js#readme",
   "bugs": {
     "url": "https://github.com/quinnturner/owasp-js/issues"
   },
+  "license": "MIT",
+  "author": {
+    "name": "Quinn Turner"
+  },
   "repository": "github:quinnturner/owasp-js",
-  "keywords": ["owasp", "logging", "security"],
+  "files": [
+    "dom",
+    "vocab"
+  ],
+  "type": "module",
   "exports": {
     "./dom": {
       "import": {
@@ -38,19 +43,23 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dom", "vocab"],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "check": "biome check --write ./src",
-    "build": "tsup --config tsup.config.ts"
+    "check": "oxlint . && oxfmt .",
+    "build": "tsdown --config tsdown.config.ts"
+  },
+  "dependencies": {
+    "type-fest": "^6.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.8.3",
-    "@happy-dom/global-registrator": "^14.12.3",
-    "bun-types": "^1.1.21",
-    "tsup": "^8.2.4",
-    "type-fest": "^4.23.0",
-    "typescript": "^5.5.4"
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@types/bun": "^1.4.5",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.0-beta"
   },
-  "packageManager": "bun@1.1.21",
-  "trustedDependencies": ["@biomejs/biome", "esbuild"]
+  "packageManager": "bun@1.4.5"
 }
