@@ -10,9 +10,7 @@ export default defineConfig({
   platform: "node",
   fixedExtension: false,
   outExtensions({ format }) {
-    return format === "cjs"
-      ? { js: ".cjs", dts: ".d.cts" }
-      : { js: ".js", dts: ".d.ts" };
+    return format === "cjs" ? { js: ".cjs", dts: ".d.cts" } : { js: ".js", dts: ".d.ts" };
   },
   tsconfig: "./tsconfig.build.json",
   clean: true,
