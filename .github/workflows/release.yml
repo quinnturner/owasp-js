@@ -1,39 +1,85 @@
-name: Release
+name: Validate and stage npm release
+
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Submit the validated package to npm staging for maintainer review
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
 jobs:
-  biome:
+  validate:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      dist-tag: ${{ steps.package.outputs.dist-tag }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v1
-      - run: bun install
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - run: bun install --frozen-lockfile
       - run: bun run check
       - run: git diff --exit-code
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v1
-      - run: bun install
       - run: bun test --coverage
-  release:
+      - run: bun run build
+      - name: Stage package files for packing
+        run: mv dist/* .
+      - name: Select release version and distribution tag
+        id: package
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const { name, version } = require("./package.json");
+          if (name !== "owasp" || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+            throw new Error("Unexpected release package");
+          }
+          const major = Number(version.split(".")[0]);
+          const distTag = version.includes("-")
+            ? "next"
+            : major === 1
+              ? "latest"
+              : `v${major}-lts`;
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ndist-tag=${distTag}\n`);
+          NODE
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: owasp-${{ steps.package.outputs.version }}
+          path: owasp-${{ steps.package.outputs.version }}.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  stage:
+    if: inputs.stage && github.repository == 'quinnturner/owasp-js'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: npm
     permissions:
       contents: read
       id-token: write
-    needs: [biome, test]
-    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v1
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v8
         with:
-          node-version: "20.x"
-          registry-url: "https://registry.npmjs.org"
-      - run: bun install
-      - run: bun run build
-      - run: mv dist/* .
-      - run: npm publish --provenance --access public
+          name: owasp-${{ needs.validate.outputs.version }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Stage the validated tarball
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+          RELEASE_DIST_TAG: ${{ needs.validate.outputs.dist-tag }}
+        run: npm stage publish "./owasp-${RELEASE_VERSION}.tgz" --tag "$RELEASE_DIST_TAG" --ignore-scripts
