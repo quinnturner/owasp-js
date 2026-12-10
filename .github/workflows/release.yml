@@ -37,6 +37,10 @@ jobs:
       - run: bun run build
       - name: Stage package files for packing
         run: mv dist/* .
+      - name: Smoke test the built package
+        run: |
+          node -e "const m = require('./vocab/index.cjs'); for (const k of ['sys_restart','session_logout','crypt_decrypt_fail','mcp_prompt_injection','malicious_sqli','privilege_permissions_changed']) { if (typeof m[k] !== 'function') throw new Error('missing export: ' + k); } if (m.sys_restart('u') !== 'sys_restart:u') throw new Error('sys_restart output mismatch');"
+          node --input-type=module -e "const m = await import('./vocab/index.js'); for (const k of ['sys_restart','session_logout','crypt_decrypt_fail','mcp_prompt_injection','malicious_sqli','privilege_permissions_changed']) { if (typeof m[k] !== 'function') throw new Error('missing export: ' + k); } if (m.privilege_permissions_changed('u','f','r','w') !== 'privilege_permissions_changed:u, f,r,w') throw new Error('privilege_permissions_changed output mismatch');"
       - name: Select release version and distribution tag
         id: package
         run: |
@@ -46,12 +50,9 @@ jobs:
           if (name !== "owasp" || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
             throw new Error("Unexpected release package");
           }
-          const major = Number(version.split(".")[0]);
           const distTag = version.includes("-")
             ? "next"
-            : major === 1
-              ? "latest"
-              : `v${major}-lts`;
+            : "latest";
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ndist-tag=${distTag}\n`);
           NODE
       - run: npm pack --ignore-scripts

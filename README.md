@@ -2,7 +2,7 @@
 
 This package is intended to assist developers to follow OWASP best practices.
 
-Currently, it implements the OWASP Cheat Sheet for [Application Logging Vocabulary](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#input-validation-input), a standard vocabulary for logging security events.
+Currently, it implements the OWASP Cheat Sheet for [Application Logging Vocabulary](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html), a standard vocabulary for logging security events.
 
 The intent is to simplify monitoring and alerting such that, assuming developers trap errors and log them using this vocabulary, monitoring and alerting would be improved by simply keying on these terms.
 
@@ -154,11 +154,11 @@ export default router;
 
 > [!Tip]
 > The IntelliSense of `owasp/vocab` will help you to know which events are available, what level to log them at, and what properties to include.
-> ![VSCode IntelliSense](./docs/assets/authn_login_fail.png)
+> ![VSCode IntelliSense](https://raw.githubusercontent.com/quinnturner/owasp-js/main/docs/assets/authn_login_fail.png)
 
 > [!IMPORTANT]  
 > Logging events is not enough to secure your application. You should also monitor these events and take action when necessary.
-> [We have provided some example implementations using popular logging and alerting tools](./docs/vocab-monitoring.md).
+> [We have provided some example implementations using popular logging and alerting tools](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
 
 ### DOM Utilities
 
