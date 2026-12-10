@@ -88,16 +88,45 @@ export function session_expired<U extends string | number | bigint, R extends st
 }
 
 /**
- * In the case a user attempts to access systems with an expired session, it may be helpful to log,
- * especially if combined with subsequent login failure.
- * This could identify a case where a malicious user is attempting a session hijack or directly accessing another person's machine/browser.
+ * When a user explicitly logs out (as opposed to a timeout or administrative revocation) the event may be logged.
+ * This is a more explicit alternative to `session_expired:[userid,logout]` for systems that distinguish a user-initiated logout.
+ * Do not include the raw session ID or bearer token.
  *
- * **Level:** `WARN`
+ * **Level:** `INFO`
  *
  * @example
  * ```ts
  * const userId = "joebob1";
- * logger.warn({ event: session_use_after_expire(userId) }, `User ${userId} attempted access after session expired.`);
+ * logger.info({ event: session_logout(userId) }, `User ${userId} logged out`);
+ * ```
+ * @example
+ * ```json
+ * {
+ * 	"datetime": "2019-01-01 00:00:00,000",
+ * 	"appid": "foobar.netportal_auth",
+ * 	"event": "session_logout:joebob1",
+ * 	"level": "INFO",
+ * 	"description": "User joebob1 logged out",
+ * 	"requestId": "f2c1a2e4-4f5d-4b6e-8c7d-9a0b1c2d3e4f"
+ * }
+ * ```
+ * @see [OWASP Logging Vocabulary Cheat Sheet - session_logout](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#session_logoutuserid)
+ */
+export function session_logout<U extends string | number | bigint>(userId: U) {
+  return `session_logout:${userId}` as const;
+}
+
+/**
+ * In the case a user attempts to access systems with an expired session, it may be helpful to log,
+ * especially if combined with subsequent login failure.
+ * This could identify a case where a malicious user is attempting a session hijack or directly accessing another person's machine/browser.
+ *
+ * **Level:** `CRITICAL`
+ *
+ * @example
+ * ```ts
+ * const userId = "joebob1";
+ * logger.critical({ event: session_use_after_expire(userId) }, `User ${userId} attempted access after session expired.`);
  * ```
  * @example
  * ```json
@@ -105,7 +134,7 @@ export function session_expired<U extends string | number | bigint, R extends st
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
  * 	"event": "session_use_after_expire:joebob1",
- * 	"level": "WARN",
+ * 	"level": "CRITICAL",
  * 	"description": "User joebob1 attempted access after session expired.",
  * 	"requestId": "..."
  * }

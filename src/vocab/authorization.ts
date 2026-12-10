@@ -87,7 +87,7 @@ export function authz_change<
  * 	"requestId": "e02ffa1d-99b6-4616-b54e-5f51ed208331"
  * }
  * ```
- * @see [OWASP Logging Vocabulary Cheat Sheet - authz_admin](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authz_changeuseridfromto)
+ * @see [OWASP Logging Vocabulary Cheat Sheet - authz_admin](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authz_adminuseridevent)
  */
 export function authz_admin<U extends string | number | bigint, E extends string>(
   userId: U,

@@ -17,7 +17,7 @@
  * {
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
- * 	"event": "malicious_direct:joebob1, /users/admin/some/important/path,0511,0777",
+ * 	"event": "privilege_permissions_changed:joebob1, /users/admin/some/important/path,0511,0777",
  * 	"level": "WARN",
  * 	"description": "User joebob1 changed permissions on /users/admin/some/important/path",
  * 	"requestId": "e21196dc-ab3e-4911-b720-b796a374e5d6"
@@ -32,5 +32,5 @@ export function privilege_permissions_changed<
   TL extends string,
 >(userId: U, fileOrObject: F, fromLevel: FL, toLevel: TL) {
   // The space is intentional, based on the OWASP example.
-  return `malicious_direct:${userId}, ${fileOrObject},${fromLevel},${toLevel}` as const;
+  return `privilege_permissions_changed:${userId}, ${fileOrObject},${fromLevel},${toLevel}` as const;
 }
