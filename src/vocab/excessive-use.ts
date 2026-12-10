@@ -23,8 +23,8 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - excess_rate_limit_exceeded](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#excess_rate_limit_exceededuseridmax)
  */
 export function excess_rate_limit_exceeded<
-	U extends string | number | bigint,
-	M extends string | number | bigint,
+  U extends string | number | bigint,
+  M extends string | number | bigint,
 >(userId: U, max: M) {
-	return `excess_rate_limit_exceeded:${userId},${max}` as const;
+  return `excess_rate_limit_exceeded:${userId},${max}` as const;
 }

@@ -22,11 +22,11 @@
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_excess_404](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_excess_404useridipuseragent)
  */
-export function malicious_excess_404<
-	U extends string | number | bigint,
-	UA extends string,
->(userIdOrIp: U, userAgent: UA) {
-	return `malicious_excess404:${userIdOrIp},${userAgent}` as const;
+export function malicious_excess_404<U extends string | number | bigint, UA extends string>(
+  userIdOrIp: U,
+  userAgent: UA,
+) {
+  return `malicious_excess404:${userIdOrIp},${userAgent}` as const;
 }
 
 /**
@@ -56,11 +56,11 @@ export function malicious_excess_404<
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_extraneous](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_extraneoususeridipinputnameuseragent)
  */
 export function malicious_extraneous<
-	U extends string | number | bigint,
-	I extends string,
-	UA extends string,
+  U extends string | number | bigint,
+  I extends string,
+  UA extends string,
 >(userIdOrIp: U, inputName: I, userAgent: UA) {
-	return `malicious_extraneous:${userIdOrIp},${inputName},${userAgent}` as const;
+  return `malicious_extraneous:${userIdOrIp},${inputName},${userAgent}` as const;
 }
 
 /**
@@ -89,11 +89,11 @@ export function malicious_extraneous<
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_attack_tool](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_attack_tooluseridiptoolnameuseragent)
  */
 export function malicious_attack_tool<
-	U extends string | number | bigint,
-	T extends string,
-	UA extends string,
+  U extends string | number | bigint,
+  T extends string,
+  UA extends string,
 >(userIdOrIp: U, toolName: T, userAgent: UA) {
-	return `malicious_attack_tool:${userIdOrIp},${toolName},${userAgent}` as const;
+  return `malicious_attack_tool:${userIdOrIp},${toolName},${userAgent}` as const;
 }
 
 /**
@@ -126,11 +126,11 @@ export function malicious_attack_tool<
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_cors](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_corsuseridipuseragentreferer)
  */
 export function malicious_cors<
-	U extends string | number | bigint,
-	UA extends string,
-	R extends string,
+  U extends string | number | bigint,
+  UA extends string,
+  R extends string,
 >(userIdOrIp: U, userAgent: UA, referer: R) {
-	return `malicious_cors:${userIdOrIp},${userAgent},${referer}` as const;
+  return `malicious_cors:${userIdOrIp},${userAgent},${referer}` as const;
 }
 
 /**
@@ -159,9 +159,9 @@ export function malicious_cors<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_direct_reference](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_direct_referenceuseridip-useragent)
  */
-export function malicious_direct_reference<
-	U extends string | number | bigint,
-	UA extends string,
->(userIdOrIp: U, userAgent: UA) {
-	return `malicious_direct:${userIdOrIp},${userAgent}` as const;
+export function malicious_direct_reference<U extends string | number | bigint, UA extends string>(
+  userIdOrIp: U,
+  userAgent: UA,
+) {
+  return `malicious_direct:${userIdOrIp},${userAgent}` as const;
 }

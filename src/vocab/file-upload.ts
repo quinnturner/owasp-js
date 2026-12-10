@@ -23,23 +23,23 @@
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - upload_complete](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#upload_completeuseridfilenametype)
  */
+export function upload_complete<U extends string | number | bigint, N extends string>(
+  userId: U,
+  filename: N,
+): `upload_complete:${U},${N}`;
 export function upload_complete<
-	U extends string | number | bigint,
-	N extends string,
->(userId: U, filename: N): `upload_complete:${U},${N}`;
-export function upload_complete<
-	U extends string | number | bigint,
-	N extends string,
-	T extends string,
+  U extends string | number | bigint,
+  N extends string,
+  T extends string,
 >(userId: U, filename: N, type: T): `upload_complete:${U},${N},${T}`;
 export function upload_complete<
-	U extends string | number | bigint,
-	N extends string,
-	T extends string,
+  U extends string | number | bigint,
+  N extends string,
+  T extends string,
 >(userId: U, filename: N, type?: T) {
-	return type === undefined
-		? (`upload_complete:${userId},${filename}` as const)
-		: (`upload_complete:${userId},${filename},${type}` as const);
+  return type === undefined
+    ? (`upload_complete:${userId},${filename}` as const)
+    : (`upload_complete:${userId},${filename},${type}` as const);
 }
 
 /**
@@ -66,11 +66,8 @@ export function upload_complete<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - upload_stored](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#upload_storedfilenamefromto)
  */
-export function upload_stored<N extends string, T extends string>(
-	filename: N,
-	to: T,
-) {
-	return `upload_stored:${filename},${to}` as const;
+export function upload_stored<N extends string, T extends string>(filename: N, to: T) {
+  return `upload_stored:${filename},${to}` as const;
 }
 
 /**
@@ -107,12 +104,12 @@ export function upload_stored<N extends string, T extends string>(
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - upload_validation](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#upload_validationfilenamevirusscanimagemagickfailedincompletepassed)
  */
-export function upload_validation<
-	N extends string,
-	V extends string,
-	S extends string,
->(filename: N, vendor: V, status: S) {
-	return `upload_validation:${filename},${vendor},${status}` as const;
+export function upload_validation<N extends string, V extends string, S extends string>(
+  filename: N,
+  vendor: V,
+  status: S,
+) {
+  return `upload_validation:${filename},${vendor},${status}` as const;
 }
 
 /**
@@ -140,8 +137,8 @@ export function upload_validation<
  * @see [OWASP Logging Vocabulary Cheat Sheet - upload_delete](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#upload_deleteuseridfileid)
  */
 export function upload_delete<
-	U extends string | number | bigint,
-	F extends string | number | bigint,
+  U extends string | number | bigint,
+  F extends string | number | bigint,
 >(userId: U, fileId: F) {
-	return `upload_delete:${userId},${fileId}` as const;
+  return `upload_delete:${userId},${fileId}` as const;
 }

@@ -22,7 +22,7 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - session_created](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#session_createduserid)
  */
 export function session_created<U extends string | number | bigint>(userId: U) {
-	return `session_created:${userId}` as const;
+  return `session_created:${userId}` as const;
 }
 
 /**
@@ -50,7 +50,7 @@ export function session_created<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - session_renewed](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#session_reneweduserid)
  */
 export function session_renewed<U extends string | number | bigint>(userId: U) {
-	return `session_renewed:${userId}` as const;
+  return `session_renewed:${userId}` as const;
 }
 
 /**
@@ -80,11 +80,11 @@ export function session_renewed<U extends string | number | bigint>(userId: U) {
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - session_expired](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#session_expireduseridreason)
  */
-export function session_expired<
-	U extends string | number | bigint,
-	R extends string,
->(userId: U, reason: R) {
-	return `session_expired:${userId},${reason}` as const;
+export function session_expired<U extends string | number | bigint, R extends string>(
+  userId: U,
+  reason: R,
+) {
+  return `session_expired:${userId},${reason}` as const;
 }
 
 /**
@@ -112,8 +112,6 @@ export function session_expired<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - session_use_after_expire](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#session_use_after_expireuserid)
  */
-export function session_use_after_expire<U extends string | number | bigint>(
-	userId: U,
-) {
-	return `session_use_after_expire:${userId}` as const;
+export function session_use_after_expire<U extends string | number | bigint>(userId: U) {
+  return `session_use_after_expire:${userId}` as const;
 }

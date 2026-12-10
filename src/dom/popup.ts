@@ -27,17 +27,17 @@
  * @see [MDN `Window.open`](https://developer.mozilla.org/en-US/docs/Web/API/Window/open#popup)
  */
 export function openPopup(
-	url: string | URL,
-	name?: string | undefined,
-	windowFeatures?: string | undefined,
+  url: string | URL,
+  name?: string | undefined,
+  windowFeatures?: string | undefined,
 ): Window | null {
-	// Open the popup and set the opener and referrer policy instruction
-	const newWindow = window.open(
-		url,
-		name,
-		`noopener,noreferrer${windowFeatures ? `,${windowFeatures}` : ""}`,
-	);
-	// Reset the opener link
-	if (newWindow) newWindow.opener = null;
-	return newWindow;
+  // Open the popup and set the opener and referrer policy instruction
+  const newWindow = window.open(
+    url,
+    name,
+    `noopener,noreferrer${windowFeatures ? `,${windowFeatures}` : ""}`,
+  );
+  // Reset the opener link
+  if (newWindow) newWindow.opener = null;
+  return newWindow;
 }

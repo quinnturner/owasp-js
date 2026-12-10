@@ -23,7 +23,7 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_startup](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_shutdownuserid)
  */
 export function sys_startup<U extends string | number | bigint>(userId: U) {
-	return `sys_startup:${userId}` as const;
+  return `sys_startup:${userId}` as const;
 }
 
 /**
@@ -51,7 +51,7 @@ export function sys_startup<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_shutdown](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_shutdownuserid)
  */
 export function sys_shutdown<U extends string | number | bigint>(userId: U) {
-	return `sys_shutdown:${userId}` as const;
+  return `sys_shutdown:${userId}` as const;
 }
 
 /**
@@ -79,7 +79,7 @@ export function sys_shutdown<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_restarted](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_restartuserid)
  */
 export function sys_restarted<U extends string | number | bigint>(userId: U) {
-	return `sys_restart:${userId}` as const;
+  return `sys_restart:${userId}` as const;
 }
 
 /**
@@ -108,7 +108,7 @@ export function sys_restarted<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_crash](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_crashreason)
  */
 export function sys_crash<R extends string>(reason: R) {
-	return `sys_crash:${reason}` as const;
+  return `sys_crash:${reason}` as const;
 }
 
 /**
@@ -137,11 +137,11 @@ export function sys_crash<R extends string>(reason: R) {
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_monitor_disabled](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_monitor_disableduseridmonitor)
  */
-export function sys_monitor_disabled<
-	U extends string | number | bigint,
-	A extends string,
->(userId: U, agent: A) {
-	return `sys_monitor_disabled:${userId},${agent}` as const;
+export function sys_monitor_disabled<U extends string | number | bigint, A extends string>(
+  userId: U,
+  agent: A,
+) {
+  return `sys_monitor_disabled:${userId},${agent}` as const;
 }
 
 /**
@@ -171,9 +171,9 @@ export function sys_monitor_disabled<
  * ```
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_monitor_enabled](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_monitor_enableduseridmonitor)
  */
-export function sys_monitor_enabled<
-	U extends string | number | bigint,
-	A extends string,
->(userId: U, agent: A) {
-	return `sys_monitor_enabled:${userId},${agent}` as const;
+export function sys_monitor_enabled<U extends string | number | bigint, A extends string>(
+  userId: U,
+  agent: A,
+) {
+  return `sys_monitor_enabled:${userId},${agent}` as const;
 }
