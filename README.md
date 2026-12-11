@@ -1,83 +1,21 @@
-# OWASP
+# OWASP-js
 
-Typed security events for Node.js and TypeScript, based on the
+[![npm version](https://img.shields.io/npm/v/owasp.svg)](https://www.npmjs.com/package/owasp)
+[![Test](https://github.com/quinnturner/owasp-js/actions/workflows/test.yml/badge.svg)](https://github.com/quinnturner/owasp-js/actions/workflows/test.yml)
+[![License](https://img.shields.io/github/license/quinnturner/owasp-js.svg)](https://github.com/quinnturner/owasp-js/blob/main/LICENSE)
+
+Type-safe security event logging for Node.js, based on the
 [OWASP Application Logging Vocabulary](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html).
 
-The vocabulary gives every security-relevant event a standard name, level and set of fields.
-That makes logs comparable across services and lets a SIEM alert on the same terms everywhere.
-This package makes the vocabulary practical to use: typed events, the cheat sheet's level for each
-event, injection-safe values, and a small adapter for pino, winston, or any other logger.
+OWASP-js is an [OWASP Incubator project](https://owasp.org/projects/owasp-js). It is published on
+npm as [`owasp`](https://www.npmjs.com/package/owasp).
 
-**You can use any logger.** This package only builds the event string and picks the level.
+## Why
 
-## Install
-
-```bash
-npm install owasp
-# yarn add owasp
-# pnpm install owasp
-# bun install owasp
-```
-
-## Quick start
-
-```ts
-import { authn_login_fail, createSecurityLogger } from "owasp/vocab";
-import pino from "pino";
-
-const security = createSecurityLogger(pino());
-
-security.emit(authn_login_fail(userId), { requestId }, "Login failed");
-// pino.warn({ requestId, event: "authn_login_fail:joebob1" }, "Login failed")
-```
-
-The event level comes from the cheat sheet: `INFO` events go to `info`, `WARN` to `warn`, and
-`CRITICAL` to `error` by default. Set `{ critical: "fatal" }` if you want pino's highest level.
-
-The message is optional; if you omit it, the event string is used. That keeps message-first
-loggers from receiving `undefined`.
-
-### Any other logger
-
-For a logger whose methods take `(message, meta)`, such as winston, pass a writer:
-
-```ts
-import { createSecurityLogger } from "owasp/vocab";
-import winston from "winston";
-
-const security = createSecurityLogger((level, record, message) => {
-  winston.log(level, message, record);
-});
-```
-
-The tested integrations:
-
-| Logger  | Integration                                                  |
-| ------- | ------------------------------------------------------------ |
-| pino    | `createSecurityLogger(pino())`                               |
-| bunyan  | `createSecurityLogger(bunyan.createLogger({ name: "app" }))` |
-| winston | writer: `logger.log(level, message, record)`                 |
-| log4js  | writer: `logger.log(level, message, record)`                 |
-
-Or skip the adapter entirely:
-
-```ts
-import { authn_login_fail } from "owasp/vocab";
-
-logger.warn({ event: authn_login_fail(userId) }, "Login failed");
-```
-
-### Levels
-
-`createSecurityLogger` uses the same map you can import directly:
-
-```ts
-import { EVENT_LEVELS, levelOf } from "owasp/vocab";
-
-levelOf("authn_login_fail:joebob1"); // "WARN"
-levelOf("upload_validation:file.png,clamav,FAILED"); // "CRITICAL"
-EVENT_LEVELS.authn_login_success; // "INFO"
-```
+Security logs are usually inconsistent: every service invents its own event names, levels and
+fields, so dashboards and alerts stop working across services. OWASP publishes a standard
+vocabulary; OWASP-js makes it practical in TypeScript with typed events, the cheat sheet's levels,
+injection-safe values, and a small adapter for the logger you already use.
 
 ## What you get
 
@@ -90,6 +28,85 @@ EVENT_LEVELS.authn_login_success; // "INFO"
 - **A tiny adapter.** Works with pino, bunyan, console, and similar `(record, message)` loggers;
   a writer callback covers winston, log4js, and the rest.
 - **Zero runtime dependencies.** Only the JavaScript runtime; nothing else in your supply chain.
+
+## Install
+
+```bash
+npm install owasp
+# yarn add owasp
+# pnpm install owasp
+# bun install owasp
+```
+
+The quick start uses pino; install it with `npm install pino` if it is not already in your
+project.
+
+## Quick start
+
+```ts
+import { authn_login_fail, createSecurityLogger } from "owasp/vocab";
+import pino from "pino";
+
+const security = createSecurityLogger(pino());
+
+security.emit(authn_login_fail("joebob1"), { requestId: "req-1" }, "Login failed");
+// pino.warn({ requestId: "req-1", event: "authn_login_fail:joebob1" }, "Login failed")
+```
+
+`createSecurityLogger` picks the logger method from the cheat sheet's level: `INFO` goes to
+`info`, `WARN` to `warn`, and `CRITICAL` to `error` by default. Set `{ critical: "fatal" }` if you
+want pino's highest level. If you omit the message, the event string is used.
+
+> [!TIP]
+> IntelliSense shows which events are available, what level to log them at, and which parameters
+> they take.
+> ![VSCode IntelliSense](https://raw.githubusercontent.com/quinnturner/owasp-js/main/docs/assets/authn_login_fail.png)
+
+## Logger integrations
+
+The adapter supports two shapes. Object-first loggers take the logger directly; message-first
+loggers use a writer.
+
+| Logger  | Integration                                                  |
+| ------- | ------------------------------------------------------------ |
+| pino    | `createSecurityLogger(pino())`                               |
+| bunyan  | `createSecurityLogger(bunyan.createLogger({ name: "app" }))` |
+| winston | writer: `logger.log(level, message, record)`                 |
+| log4js  | writer: `logger.log(level, message, record)`                 |
+
+For winston and log4js:
+
+```ts
+import { createSecurityLogger } from "owasp/vocab";
+import winston from "winston";
+
+const security = createSecurityLogger((level, record, message) => {
+  winston.log(level, message, record);
+});
+```
+
+Or skip the adapter:
+
+```ts
+import { authn_login_fail } from "owasp/vocab";
+import pino from "pino";
+
+const logger = pino();
+logger.warn({ event: authn_login_fail("joebob1") }, "Login failed");
+```
+
+## Levels
+
+```ts
+import { EVENT_LEVELS, levelOf } from "owasp/vocab";
+
+levelOf("authn_login_fail:joebob1"); // "WARN"
+levelOf("upload_validation:file.png,clamav,FAILED"); // "CRITICAL"
+EVENT_LEVELS.authn_login_success; // "INFO"
+```
+
+`EVENT_LEVELS.upload_validation` is a resolver function because the level depends on the status
+(`FAILED` is `CRITICAL`; otherwise `INFO`). Use `levelOf(event)` for the normalized level.
 
 ## Event format and safety
 
@@ -118,42 +135,20 @@ covers what to log, what not to log, and how to protect the log pipeline.
 
 ## Express example
 
-```ts
-import { Router } from "express";
-import { authn_login_fail, authn_login_success, createSecurityLogger } from "owasp/vocab";
-
-import { rootLogger } from "../logger.js";
-
-const router = Router();
-
-router.post("/login", async (req, res) => {
-  const { userId, password } = req.body;
-  const security = createSecurityLogger(rootLogger.child({ requestId: req.requestId }));
-
-  const user = await getUserById(userId);
-  if (!user || !(await checkPassword(user.password, password))) {
-    security.emit(authn_login_fail(userId), { userId }, "Login failed");
-    return res.status(401).send("Invalid username or password.");
-  }
-
-  security.emit(authn_login_success(userId), { userId }, "Login succeeded");
-  return res.status(200).send(toUserResponse(user));
-});
-
-export default router;
-```
-
-This is deliberately short. Authentication is complex; use it as a baseline, not a complete
-implementation.
-
-> [!TIP]
-> IntelliSense shows which events are available, what level to log them at, and which parameters
-> they take.
-> ![VSCode IntelliSense](https://raw.githubusercontent.com/quinnturner/owasp-js/main/docs/assets/authn_login_fail.png)
+See the [Express example](https://github.com/quinnturner/owasp-js/blob/main/docs/examples/express.md)
+for a login route that emits `authn_login_fail` and `authn_login_success` through pino. It is
+illustrative; authentication is more complex than a single route.
 
 > [!IMPORTANT]
 > Logging events is not enough to secure an application. Monitor them and act when necessary.
-> [Validated queries and alert guidance for Datadog, Elastic, Splunk, Sentry Logs, New Relic, OpenTelemetry, Grafana Loki, and Sigma are in the monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
+> See the [monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md)
+> for validated queries and alert guidance.
+
+## Security
+
+Please report vulnerabilities privately through
+[GitHub Security Advisories](https://github.com/quinnturner/owasp-js/security/advisories/new).
+See [SECURITY.md](SECURITY.md) for details.
 
 ## Contributing
 
@@ -169,3 +164,10 @@ Ensure linting, formatting, and tests pass before submitting a PR.
 bun run check
 bun test # let's keep the test coverage at 100%!
 ```
+
+Everyone involved is expected to follow the
+[OWASP Code of Conduct](https://owasp.org/www-policy/operational/code-of-conduct).
+
+## License
+
+MIT
