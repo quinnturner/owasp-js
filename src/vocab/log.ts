@@ -15,12 +15,15 @@ export type SecurityLoggerTarget = Partial<Record<LogMethodName, LogMethod>>;
 export type SecurityLoggerWriter = (
   method: LogMethodName,
   record: { event: string } & Record<string, unknown>,
-  message?: string,
+  message: string,
 ) => void;
 
 export type SecurityLogger = {
   /**
    * Log a vocabulary event at the level from the OWASP cheat sheet.
+   *
+   * If `message` is omitted, the event string is used, so message-first loggers always get
+   * a useful message.
    */
   emit(event: string, context?: Record<string, unknown>, message?: string): void;
 };
@@ -70,7 +73,7 @@ export function createSecurityLogger(
         throw new TypeError(`Unknown security event: ${event.split(":")[0]}`);
       }
       const method = level === "CRITICAL" ? critical : LEVEL_METHOD[level];
-      write(method, { ...context, event }, message);
+      write(method, { ...context, event }, message ?? event);
     },
   };
 }

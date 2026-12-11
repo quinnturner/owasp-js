@@ -48,10 +48,16 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
+    "@types/bunyan": "^1.8.11",
+    "bunyan": "^1.8.15",
+    "log4js": "^6.9.1",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "pino": "^10.4.0",
     "tsdown": "^0.23.10",
-    "typescript": "^7.1.0-beta"
+    "typescript": "^7.1.0-beta",
+    "winston": "^3.19.0",
+    "winston-transport": "^4.9.0"
   },
   "packageManager": "bun@1.4.5"
 }

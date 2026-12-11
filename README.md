@@ -34,6 +34,9 @@ security.emit(authn_login_fail(userId), { requestId }, "Login failed");
 The event level comes from the cheat sheet: `INFO` events go to `info`, `WARN` to `warn`, and
 `CRITICAL` to `error` by default. Set `{ critical: "fatal" }` if you want pino's highest level.
 
+The message is optional; if you omit it, the event string is used. That keeps message-first
+loggers from receiving `undefined`.
+
 ### Any other logger
 
 For a logger whose methods take `(message, meta)`, such as winston, pass a writer:
@@ -46,6 +49,15 @@ const security = createSecurityLogger((level, record, message) => {
   winston.log(level, message, record);
 });
 ```
+
+The tested integrations:
+
+| Logger  | Integration                                                  |
+| ------- | ------------------------------------------------------------ |
+| pino    | `createSecurityLogger(pino())`                               |
+| bunyan  | `createSecurityLogger(bunyan.createLogger({ name: "app" }))` |
+| winston | writer: `logger.log(level, message, record)`                 |
+| log4js  | writer: `logger.log(level, message, record)`                 |
 
 Or skip the adapter entirely:
 
@@ -75,8 +87,8 @@ EVENT_LEVELS.authn_login_success; // "INFO"
 - **The level, in code.** No more reading the cheat sheet to decide between `warn` and `error`.
 - **Injection-safe values.** Commas, percent signs, newlines and other control characters are
   percent-encoded so a user ID cannot forge a log line or break the event format.
-- **A tiny adapter.** Works with pino, console, and similar `(record, message)` loggers; a writer
-  callback covers the rest.
+- **A tiny adapter.** Works with pino, bunyan, console, and similar `(record, message)` loggers;
+  a writer callback covers winston, log4js, and the rest.
 - **Zero runtime dependencies.** Only the JavaScript runtime; nothing else in your supply chain.
 
 ## Event format and safety

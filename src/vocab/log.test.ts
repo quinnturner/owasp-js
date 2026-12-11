@@ -46,7 +46,7 @@ describe("createSecurityLogger", () => {
     const security = createSecurityLogger(logger);
     security.emit(authn_login_fail("joebob1"));
     expect(logger.calls[0]?.method).toBe("warn");
-    expect(logger.calls[0]?.message).toBeUndefined();
+    expect(logger.calls[0]?.message).toBe("authn_login_fail:joebob1");
   });
 
   it("emits CRITICAL events at error by default", () => {
