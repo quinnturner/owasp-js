@@ -148,7 +148,7 @@ illustrative; authentication is more complex than a single route.
 
 Please report vulnerabilities privately through
 [GitHub Security Advisories](https://github.com/quinnturner/owasp-js/security/advisories/new).
-See [SECURITY.md](SECURITY.md) for details.
+See [SECURITY.md](https://github.com/quinnturner/owasp-js/blob/main/SECURITY.md) for details.
 
 ## Contributing
 
