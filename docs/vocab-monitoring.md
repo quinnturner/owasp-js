@@ -27,7 +27,7 @@ For alerting, normalize it once in the pipeline:
 | `event`        | Keep the full string from `owasp/vocab`.                            |
 | `event.name`   | The part before the first `:`.                                      |
 | `event.params` | Everything after the first `:`, split on `,`, then percent-decoded. |
-| `level`        | `EVENT_LEVELS[event.name]`, or `levelOf(event)`.                    |
+| `level`        | `levelOf(event)`.                                                   |
 | `requestId`    | Your request/correlation ID.                                        |
 | `user.id`      | The authenticated user, when there is one.                          |
 | `source.ip`    | The client IP, when there is one.                                   |
@@ -49,7 +49,7 @@ Use the level as the default response, then adjust for the event's meaning.
 | `CRITICAL`  | Page or open a high-priority incident immediately. Deduplicate.                                          | `authn_impossible_travel`, `authn_token_reuse`, `authz_fail`, `malicious_sqli`, `malicious_attack_tool`, `sequence_fail`, `session_use_after_expire`   |
 | Conditional | `upload_validation`: `INFO` unless the status is `FAILED`.                                               | `upload_validation:file.png,clamav,FAILED`                                                                                                             |
 
-The complete mapping is exported as `EVENT_LEVELS`; use it instead of copying this table.
+Use `levelOf(event)` for the level. `EVENT_LEVELS` is the underlying map, but its `upload_validation` entry is a resolver function, not a static string.
 
 ### What not to alert on
 
@@ -177,14 +177,14 @@ OpenTelemetry events are log records with a static `event.name`; dynamic values 
 | Full event string            | Custom attribute `owasp.event` (for example, `authn_login_fail:joebob1`) |
 | `INFO` / `WARN` / `CRITICAL` | Severity number `9` / `13` / `17` (`FATAL` is `21`)                      |
 
-A normalized record looks like this:
+A normalized LogRecord looks like this (OTLP JSON field names):
 
 ```json
 {
-  "event.name": "authn_login_fail",
-  "event.domain": "owasp",
-  "severity_number": 13,
+  "eventName": "authn_login_fail",
+  "severityNumber": 13,
   "attributes": {
+    "event.domain": "owasp",
     "user.id": "joebob1",
     "request.id": "4c682970-ef75-4605-93f2-ab7cf5316d83",
     "owasp.event": "authn_login_fail:joebob1"
@@ -192,7 +192,7 @@ A normalized record looks like this:
 }
 ```
 
-Do not put dynamic values in `event.name`; `authn_login_fail:joebob1` is not a valid event name under the OpenTelemetry event conventions. Emit these fields from your SDK or normalize them in the Collector, then send them to any backend.
+Do not put dynamic values in `event.name`; `authn_login_fail:joebob1` is not a valid event name under the OpenTelemetry event conventions. Emit these fields from your SDK or normalize them in the Collector, then send them to any backend. The event semantic conventions are still in Development status; confirm the field names for your SDK and Collector versions.
 
 Docs: [semantic conventions for events](https://opentelemetry.io/docs/specs/semconv/general/events/), [log data model](https://opentelemetry.io/docs/specs/otel/logs/data-model/).
 
@@ -232,15 +232,15 @@ date: 2026-12-11
 logsource:
   category: application
 detection:
-  selection:
-    event.name: authn_impossible_travel
-  condition: selection
+  keywords:
+    - "authn_impossible_travel"
+  condition: keywords
 level: critical
 tags:
   - attack.initial_access
 ```
 
-The `event.name` field assumes your pipeline exposes the static name. If your index uses `owasp.event` or a flattened field, adjust the field name when converting the rule.
+Application rules are keyword rules because application logs are often raw text. If your pipeline emits a normalized `event.name` field, replace `keywords` with a `selection` on that field and adjust the field name for your converter (`owasp.event`, `event_name`, etc.).
 
 Highest-value rules to start with:
 
