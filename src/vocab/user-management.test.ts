@@ -76,3 +76,11 @@ describe("user_deleted", () => {
     expect(result).toBe("user_deleted:123,456");
   });
 });
+
+describe("injection safety", () => {
+  it("escapes delimiters in attribute lists", () => {
+    expect<string>(user_created("user123", "newUser456", "admin", ["read,write", "delete"])).toBe(
+      "user_created:user123,newUser456,admin:read%2Cwrite,delete",
+    );
+  });
+});

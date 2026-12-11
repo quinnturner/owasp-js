@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When an MCP client or server detects indicators of prompt injection (for example, instructions to ignore
  * system/developer messages, attempts to override tool policies, requests to reveal secrets, or attempts to
@@ -28,7 +30,7 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - mcp_prompt_injection](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#mcp_prompt_injectionuserid)
  */
 export function mcp_prompt_injection<U extends string | number | bigint>(userId: U) {
-  return `mcp_prompt_injection:${userId}` as const;
+  return `mcp_prompt_injection:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -62,7 +64,7 @@ export function mcp_prompt_injection<U extends string | number | bigint>(userId:
  * @see [OWASP Logging Vocabulary Cheat Sheet - mcp_resource_exhaustion](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#mcp_resource_exhaustionuserid)
  */
 export function mcp_resource_exhaustion<U extends string | number | bigint>(userId: U) {
-  return `mcp_resource_exhaustion:${userId}` as const;
+  return `mcp_resource_exhaustion:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -95,5 +97,5 @@ export function mcp_resource_exhaustion<U extends string | number | bigint>(user
  * @see [OWASP Logging Vocabulary Cheat Sheet - mcp_tool_poisoning](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#mcp_tool_poisoninguserid)
  */
 export function mcp_tool_poisoning<U extends string | number | bigint>(userId: U) {
-  return `mcp_tool_poisoning:${userId}` as const;
+  return `mcp_tool_poisoning:${encodeValue(userId)}` as const;
 }

@@ -114,17 +114,16 @@ describe("authn_password_change_fail", () => {
 });
 
 describe("authn_token_created", () => {
-  it("should return the correct string and perfect type when not using spread", () => {
+  it("should return the correct string when not using spread", () => {
     const result = authn_token_created(userId, "create", "update");
     expect(result).toBe("authn_token_created:user123,create,update");
   });
-  it("should return the correct string and `string,string` type when using non const spread", () => {
+  it("should return the correct string when using non const spread", () => {
     // oxlint-disable-next-line unicorn/no-useless-spread -- spreading an array for demonstration purposes
     const result = authn_token_created(userId, ...["create", "update"]);
-    // Note, the type of `result` is `authn_token_created:user123,${string},${string}`
     expect(result).toBe("authn_token_created:user123,create,update");
   });
-  it("should return the correct string and type when using const spread", () => {
+  it("should return the correct string when using const spread", () => {
     const result = authn_token_created(userId, ...(["create", "update"] as const));
     expect(result).toBe("authn_token_created:user123,create,update");
   });
@@ -138,5 +137,17 @@ describe("authn_token_delete", () => {
   it("should return the correct string when tokenId is defined", () => {
     const result = authn_token_delete("app-id");
     expect(result).toBe("authn_token_delete:app-id");
+  });
+});
+
+describe("injection safety", () => {
+  it("escapes delimiters and line breaks in values", () => {
+    expect<string>(authn_login_fail("a,b\nc")).toBe("authn_login_fail:a%2Cb%0Ac");
+  });
+
+  it("escapes each entitlement before joining", () => {
+    expect<string>(authn_token_created("user123", "read,write", "admin")).toBe(
+      "authn_token_created:user123,read%2Cwrite,admin",
+    );
   });
 });

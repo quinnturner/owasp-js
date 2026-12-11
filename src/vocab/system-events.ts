@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When a system is first started it can be valuable to log the startup, even if the system is serverless or a container,
  * especially if possible to log the user that initiated the system.
@@ -23,7 +25,7 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_startup](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_startupuserid)
  */
 export function sys_startup<U extends string | number | bigint>(userId: U) {
-  return `sys_startup:${userId}` as const;
+  return `sys_startup:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -51,7 +53,7 @@ export function sys_startup<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_shutdown](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_shutdownuserid)
  */
 export function sys_shutdown<U extends string | number | bigint>(userId: U) {
-  return `sys_shutdown:${userId}` as const;
+  return `sys_shutdown:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -79,7 +81,7 @@ export function sys_shutdown<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_restart](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_restartuserid)
  */
 export function sys_restart<U extends string | number | bigint>(userId: U) {
-  return `sys_restart:${userId}` as const;
+  return `sys_restart:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -108,7 +110,7 @@ export function sys_restart<U extends string | number | bigint>(userId: U) {
  * @see [OWASP Logging Vocabulary Cheat Sheet - sys_crash](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sys_crashreason)
  */
 export function sys_crash<R extends string>(reason: R) {
-  return `sys_crash:${reason}` as const;
+  return `sys_crash:${encodeValue(reason)}` as const;
 }
 
 /**
@@ -141,7 +143,7 @@ export function sys_monitor_disabled<U extends string | number | bigint, A exten
   userId: U,
   agent: A,
 ) {
-  return `sys_monitor_disabled:${userId},${agent}` as const;
+  return `sys_monitor_disabled:${encodeValue(userId)},${encodeValue(agent)}` as const;
 }
 
 /**
@@ -175,5 +177,5 @@ export function sys_monitor_enabled<U extends string | number | bigint, A extend
   userId: U,
   agent: A,
 ) {
-  return `sys_monitor_enabled:${userId},${agent}` as const;
+  return `sys_monitor_enabled:${encodeValue(userId)},${encodeValue(agent)}` as const;
 }

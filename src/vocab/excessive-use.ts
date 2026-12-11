@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * Expected service limit ceilings should be established and alerted when exceeded, even if simply for managing costs and scaling.
  *
@@ -26,7 +28,7 @@ export function excess_rate_limit_exceeded<
   U extends string | number | bigint,
   M extends string | number | bigint,
 >(userId: U, max: M) {
-  return `excess_rate_limit_exceeded:${userId},${max}` as const;
+  return `excess_rate_limit_exceeded:${encodeValue(userId)},${encodeValue(max)}` as const;
 }
 
 /**
@@ -58,5 +60,5 @@ export function excess_sessions_exceeded<
   U extends string | number | bigint,
   M extends string | number | bigint,
 >(userId: U, max: M) {
-  return `excess_sessions_exceeded:${userId},${max}` as const;
+  return `excess_sessions_exceeded:${encodeValue(userId)},${encodeValue(max)}` as const;
 }

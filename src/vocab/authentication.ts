@@ -1,4 +1,5 @@
-import type { Join } from "type-fest";
+import { encodeList, encodeValue } from "./encode.js";
+import type { Join } from "./join.js";
 
 /**
  * All login events should be recorded including success.
@@ -24,7 +25,7 @@ import type { Join } from "type-fest";
  * @see [OWASP Logging Vocabulary Cheat Sheet - authn_login_success](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authn_login_successuserid)
  */
 export function authn_login_success<U extends string | number | bigint>(userId: U) {
-  return `authn_login_success:${userId}` as const;
+  return `authn_login_success:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -55,7 +56,7 @@ export function authn_login_successafterfail<U extends string, R extends string 
   userId: U,
   retries: R,
 ) {
-  return `authn_login_successafterfail:${userId},${retries}` as const;
+  return `authn_login_successafterfail:${encodeValue(userId)},${encodeValue(retries)}` as const;
 }
 
 /**
@@ -83,7 +84,7 @@ export function authn_login_successafterfail<U extends string, R extends string 
  * @see [OWASP Logging Vocabulary Cheat Sheet - authn_login_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authn_login_failuserid)
  */
 export function authn_login_fail<U extends string | number | bigint>(userId: U) {
-  return `authn_login_fail:${userId}` as const;
+  return `authn_login_fail:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -122,8 +123,8 @@ export function authn_login_fail_max<U extends string | number | bigint, L exten
   maxLimit?: L,
 ) {
   return maxLimit === undefined
-    ? (`authn_login_fail_max:${userId}` as const)
-    : (`authn_login_fail_max:${userId},${maxLimit}` as const);
+    ? (`authn_login_fail_max:${encodeValue(userId)}` as const)
+    : (`authn_login_fail_max:${encodeValue(userId)},${encodeValue(maxLimit)}` as const);
 }
 
 /**
@@ -169,8 +170,8 @@ export function authn_login_lock<U extends string, R extends string | number | b
   reason?: R,
 ) {
   return reason === undefined
-    ? (`authn_login_lock:${userId}` as const)
-    : (`authn_login_lock:${userId},${reason}` as const);
+    ? (`authn_login_lock:${encodeValue(userId)}` as const)
+    : (`authn_login_lock:${encodeValue(userId)},${encodeValue(reason)}` as const);
 }
 
 /**
@@ -197,7 +198,7 @@ export function authn_login_lock<U extends string, R extends string | number | b
  * @see [OWASP Logging Vocabulary Cheat Sheet - authn_password_change](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authn_password_changeuserid)
  */
 export function authn_password_change<U extends string | number | bigint>(userId: U) {
-  return `authn_password_change:${userId}` as const;
+  return `authn_password_change:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -224,7 +225,7 @@ export function authn_password_change<U extends string | number | bigint>(userId
  * @see [OWASP Logging Vocabulary Cheat Sheet - authn_password_change_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authn_password_change_failuserid)
  */
 export function authn_password_change_fail<U extends string | number | bigint>(userId: U) {
-  return `authn_password_change_fail:${userId}` as const;
+  return `authn_password_change_fail:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -257,7 +258,7 @@ export function authn_impossible_travel<
   L1 extends string,
   L2 extends string,
 >(userId: U, location1: L1, location2: L2) {
-  return `authn_impossible_travel:${userId},${location1},${location2}` as const;
+  return `authn_impossible_travel:${encodeValue(userId)},${encodeValue(location1)},${encodeValue(location2)}` as const;
 }
 
 /**
@@ -288,7 +289,7 @@ export function authn_token_created<
   U extends string | number | bigint,
   E extends readonly string[] | readonly number[] | readonly bigint[],
 >(userId: U, ...entitlements: E): `authn_token_created:${U},${Join<E, ",">}` {
-  return `authn_token_created:${userId},${entitlements.join(",") as Join<E, ",">}` as const;
+  return `authn_token_created:${encodeValue(userId)},${encodeList(entitlements)}` as const;
 }
 
 /**
@@ -327,8 +328,8 @@ export function authn_token_revoked<
   T extends string | number | bigint,
 >(userId: U, tokenId?: T) {
   return tokenId === undefined
-    ? (`authn_token_revoked:${userId}` as const)
-    : (`authn_token_revoked:${userId},${tokenId}` as const);
+    ? (`authn_token_revoked:${encodeValue(userId)}` as const)
+    : (`authn_token_revoked:${encodeValue(userId)},${encodeValue(tokenId)}` as const);
 }
 
 /**
@@ -367,8 +368,8 @@ export function authn_token_reuse<
   T extends string | number | bigint,
 >(userId: U, tokenId?: T) {
   return tokenId === undefined
-    ? (`authn_token_reuse:${userId}` as const)
-    : (`authn_token_reuse:${userId},${tokenId}` as const);
+    ? (`authn_token_reuse:${encodeValue(userId)}` as const)
+    : (`authn_token_reuse:${encodeValue(userId)},${encodeValue(tokenId)}` as const);
 }
 
 /**
@@ -395,5 +396,5 @@ export function authn_token_reuse<
  * @see [OWASP Logging Vocabulary Cheat Sheet - authn_token_delete](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#authn_token_deleteappid)
  */
 export function authn_token_delete<A extends string | number | bigint>(appId: A) {
-  return `authn_token_delete:${appId}` as const;
+  return `authn_token_delete:${encodeValue(appId)}` as const;
 }

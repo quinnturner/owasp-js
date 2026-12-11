@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When a new piece of data is created and marked as sensitive or placed into a directory/table/repository where sensitive data is stored,
  * that creation should be logged and reviewed periodically.
@@ -28,7 +30,7 @@ export function sensitive_create<U extends string | number | bigint, F extends s
   fileOrObject: F,
 ) {
   // The space is intentional, based on the OWASP example.
-  return `sensitive_create:${userId}, ${fileOrObject}` as const;
+  return `sensitive_create:${encodeValue(userId)}, ${encodeValue(fileOrObject)}` as const;
 }
 
 /**
@@ -61,7 +63,7 @@ export function sensitive_read<U extends string | number | bigint, F extends str
   fileOrObject: F,
 ) {
   // The space is intentional, based on the OWASP example.
-  return `sensitive_read:${userId}, ${fileOrObject}` as const;
+  return `sensitive_read:${encodeValue(userId)}, ${encodeValue(fileOrObject)}` as const;
 }
 
 /**
@@ -94,7 +96,7 @@ export function sensitive_update<U extends string | number | bigint, F extends s
   userId: U,
   fileOrObject: F,
 ) {
-  return `sensitive_update:${userId}, ${fileOrObject}` as const;
+  return `sensitive_update:${encodeValue(userId)}, ${encodeValue(fileOrObject)}` as const;
 }
 
 /**
@@ -128,5 +130,5 @@ export function sensitive_delete<U extends string | number | bigint, F extends s
   userId: U,
   fileOrObject: F,
 ) {
-  return `sensitive_delete:${userId}, ${fileOrObject}` as const;
+  return `sensitive_delete:${encodeValue(userId)}, ${encodeValue(fileOrObject)}` as const;
 }
