@@ -155,20 +155,6 @@ implementation.
 > Logging events is not enough to secure an application. Monitor them and act when necessary.
 > [Example Datadog and Kibana queries are in the monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
 
-## Migrating from v2
-
-Version 3 is intentionally breaking:
-
-- **`owasp/dom` is removed.** It had no users, and DOMPurify, helmet and the platform's
-  `noopener`/`noreferrer` support cover that ground. If you used `openPopup`, pass
-  `noopener,noreferrer` to `window.open` directly.
-- **Event values are percent-encoded.** Values containing `%`, `,`, control characters or Unicode
-  line separators now appear encoded. This is the log-injection fix; ordinary values are unchanged.
-- **`malicious_excess404` is now `malicious_excess_404`**, matching the cheat sheet's event
-  heading.
-
-The `owasp/vocab` import path and all event function names are otherwise unchanged.
-
 ## Contributing
 
 Contributions are welcome!
