@@ -1,6 +1,6 @@
 {
   "name": "owasp",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Typed security events from the OWASP Application Logging Vocabulary, with levels and logger integration.",
   "keywords": [
     "audit",
