@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When input validation fails on the server-side it must either be because
  * a) sufficient validation was not provided on the client, or
@@ -29,7 +31,7 @@ export function input_validation_fail<F extends string, U extends string | numbe
   field: F,
   userId: U,
 ) {
-  return `input_validation_fail:${field},${userId}` as const;
+  return `input_validation_fail:${encodeValue(field)},${encodeValue(userId)}` as const;
 }
 
 /**
@@ -61,5 +63,5 @@ export function input_validation_discrete_fail<
   F extends string,
   U extends string | number | bigint,
 >(field: F, userId: U) {
-  return `input_validation_discrete_fail:${field},${userId}` as const;
+  return `input_validation_discrete_fail:${encodeValue(field)},${encodeValue(userId)}` as const;
 }

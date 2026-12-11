@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * On successful file upload the first step in the validation process is that the upload has completed.
  *
@@ -38,8 +40,8 @@ export function upload_complete<
   T extends string,
 >(userId: U, filename: N, type?: T) {
   return type === undefined
-    ? (`upload_complete:${userId},${filename}` as const)
-    : (`upload_complete:${userId},${filename},${type}` as const);
+    ? (`upload_complete:${encodeValue(userId)},${encodeValue(filename)}` as const)
+    : (`upload_complete:${encodeValue(userId)},${encodeValue(filename)},${encodeValue(type)}` as const);
 }
 
 /**
@@ -67,7 +69,7 @@ export function upload_complete<
  * @see [OWASP Logging Vocabulary Cheat Sheet - upload_stored](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#upload_storedfilenamefromto)
  */
 export function upload_stored<N extends string, T extends string>(filename: N, to: T) {
-  return `upload_stored:${filename},${to}` as const;
+  return `upload_stored:${encodeValue(filename)},${encodeValue(to)}` as const;
 }
 
 /**
@@ -109,7 +111,7 @@ export function upload_validation<N extends string, V extends string, S extends 
   vendor: V,
   status: S,
 ) {
-  return `upload_validation:${filename},${vendor},${status}` as const;
+  return `upload_validation:${encodeValue(filename)},${encodeValue(vendor)},${encodeValue(status)}` as const;
 }
 
 /**
@@ -140,5 +142,5 @@ export function upload_delete<
   U extends string | number | bigint,
   F extends string | number | bigint,
 >(userId: U, fileId: F) {
-  return `upload_delete:${userId},${fileId}` as const;
+  return `upload_delete:${encodeValue(userId)},${encodeValue(fileId)}` as const;
 }

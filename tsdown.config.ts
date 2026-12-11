@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/dom/index.ts", "src/vocab/index.ts"],
+  entry: ["src/vocab/index.ts"],
   sourcemap: true,
   format: ["cjs", "esm"],
   dts: { generator: "tsgo" },
@@ -14,5 +14,5 @@ export default defineConfig({
   },
   tsconfig: "./tsconfig.build.json",
   clean: true,
-  outDir: "dist",
+  outDir: "dist/vocab",
 });

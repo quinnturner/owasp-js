@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * An attempt was made to access a resource which was unauthorized.
  *
@@ -26,7 +28,7 @@ export function authz_fail<U extends string | number | bigint, R extends string 
   userId: U,
   resource: R,
 ) {
-  return `authz_fail:${userId},${resource}` as const;
+  return `authz_fail:${encodeValue(userId)},${encodeValue(resource)}` as const;
 }
 
 /**
@@ -59,7 +61,7 @@ export function authz_change<
   F extends string | number | bigint,
   T extends string | number | bigint,
 >(userId: U, from: F, to: T) {
-  return `authz_change:${userId},${from},${to}` as const;
+  return `authz_change:${encodeValue(userId)},${encodeValue(from)},${encodeValue(to)}` as const;
 }
 
 /**
@@ -93,5 +95,5 @@ export function authz_admin<U extends string | number | bigint, E extends string
   userId: U,
   event: E,
 ) {
-  return `authz_admin:${userId},${event}` as const;
+  return `authz_admin:${encodeValue(userId)},${encodeValue(event)}` as const;
 }

@@ -48,21 +48,21 @@ describe("malicious_excess_404", () => {
     const userIdOrIp = "123";
     const userAgent = "Mozilla/5.0";
     const result = malicious_excess_404(userIdOrIp, userAgent);
-    expect(result).toBe("malicious_excess404:123,Mozilla/5.0");
+    expect(result).toBe("malicious_excess_404:123,Mozilla/5.0");
   });
 
   it("should handle numeric userIdOrIp", () => {
     const userIdOrIp = 456;
     const userAgent = "Chrome/91.0.4472.124";
     const result = malicious_excess_404(userIdOrIp, userAgent);
-    expect(result).toBe("malicious_excess404:456,Chrome/91.0.4472.124");
+    expect(result).toBe("malicious_excess_404:456,Chrome/91.0.4472.124");
   });
 
   it("should handle bigint userIdOrIp", () => {
     const userIdOrIp = BigInt(789);
     const userAgent = "Safari/14.1.1";
     const result = malicious_excess_404(userIdOrIp, userAgent);
-    expect(result).toBe("malicious_excess404:789,Safari/14.1.1");
+    expect(result).toBe("malicious_excess_404:789,Safari/14.1.1");
   });
 });
 describe("malicious_cors", () => {

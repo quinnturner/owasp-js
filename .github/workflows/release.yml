@@ -64,7 +64,7 @@ jobs:
           retention-days: 7
 
   stage:
-    if: inputs.stage && github.repository == 'quinnturner/owasp-js'
+    if: inputs.stage && (github.repository_owner == 'quinnturner' || github.repository_owner == 'OWASP')
     needs: validate
     runs-on: ubuntu-latest
     environment: npm

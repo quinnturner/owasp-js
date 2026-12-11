@@ -1,5 +1,10 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When a user makes numerous requests for files that don't exist it often is an indicator of attempts to "force-browse" for files that could exist and is often behavior indicating malicious intent.
+ *
+ * > NOTE: The cheat sheet's example currently spells the event `malicious_excess404`; the event
+ * > heading, and this function, use the canonical `malicious_excess_404`.
  *
  * **Level:** `WARN`
  *
@@ -14,7 +19,7 @@
  * {
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
- * 	"event": "malicious_excess404:123.456.789.101,M@l1c10us-Hax0rB0t0-v1",
+ * 	"event": "malicious_excess_404:123.456.789.101,M@l1c10us-Hax0rB0t0-v1",
  * 	"level": "WARN",
  * 	"description": "A user at 123.456.789.101 has generated a large number of 404 requests.",
  * 	"requestId": "e22569d2-5fb6-4453-ae7e-c496a2584d94"
@@ -26,7 +31,7 @@ export function malicious_excess_404<U extends string | number | bigint, UA exte
   userIdOrIp: U,
   userAgent: UA,
 ) {
-  return `malicious_excess404:${userIdOrIp},${userAgent}` as const;
+  return `malicious_excess_404:${encodeValue(userIdOrIp)},${encodeValue(userAgent)}` as const;
 }
 
 /**
@@ -60,7 +65,7 @@ export function malicious_extraneous<
   I extends string,
   UA extends string,
 >(userIdOrIp: U, inputName: I, userAgent: UA) {
-  return `malicious_extraneous:${userIdOrIp},${inputName},${userAgent}` as const;
+  return `malicious_extraneous:${encodeValue(userIdOrIp)},${encodeValue(inputName)},${encodeValue(userAgent)}` as const;
 }
 
 /**
@@ -93,7 +98,7 @@ export function malicious_attack_tool<
   T extends string,
   UA extends string,
 >(userIdOrIp: U, toolName: T, userAgent: UA) {
-  return `malicious_attack_tool:${userIdOrIp},${toolName},${userAgent}` as const;
+  return `malicious_attack_tool:${encodeValue(userIdOrIp)},${encodeValue(toolName)},${encodeValue(userAgent)}` as const;
 }
 
 /**
@@ -130,7 +135,7 @@ export function malicious_cors<
   UA extends string,
   R extends string,
 >(userIdOrIp: U, userAgent: UA, referer: R) {
-  return `malicious_cors:${userIdOrIp},${userAgent},${referer}` as const;
+  return `malicious_cors:${encodeValue(userIdOrIp)},${encodeValue(userAgent)},${encodeValue(referer)}` as const;
 }
 
 /**
@@ -163,7 +168,7 @@ export function malicious_direct_reference<U extends string | number | bigint, U
   userIdOrIp: U,
   userAgent: UA,
 ) {
-  return `malicious_direct_reference:${userIdOrIp},${userAgent}` as const;
+  return `malicious_direct_reference:${encodeValue(userIdOrIp)},${encodeValue(userAgent)}` as const;
 }
 
 /**
@@ -202,7 +207,7 @@ export function malicious_sqli<
   R extends string,
   UA extends string,
 >(userIdOrIp: U, parameter: P, ruleId: R, userAgent: UA) {
-  return `malicious_sqli:${userIdOrIp},${parameter},${ruleId},${userAgent}` as const;
+  return `malicious_sqli:${encodeValue(userIdOrIp)},${encodeValue(parameter)},${encodeValue(ruleId)},${encodeValue(userAgent)}` as const;
 }
 
 /**
@@ -230,7 +235,7 @@ export function malicious_sqli<
  * @see [OWASP Logging Vocabulary Cheat Sheet - malicious_csrf](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#malicious_csrfuseridip)
  */
 export function malicious_csrf<U extends string | number | bigint>(userIdOrIp: U) {
-  return `malicious_csrf:${userIdOrIp}` as const;
+  return `malicious_csrf:${encodeValue(userIdOrIp)}` as const;
 }
 
 /**
@@ -270,5 +275,5 @@ export function malicious_csp_violation<
   B extends string,
   UA extends string,
 >(userIdOrIp: U, effectiveDirective: D, blockedUri: B, userAgent: UA) {
-  return `malicious_csp_violation:${userIdOrIp},${effectiveDirective},${blockedUri},${userAgent}` as const;
+  return `malicious_csp_violation:${encodeValue(userIdOrIp)},${encodeValue(effectiveDirective)},${encodeValue(blockedUri)},${encodeValue(userAgent)}` as const;
 }

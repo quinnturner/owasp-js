@@ -1,14 +1,16 @@
 # OWASP
 
-This package is intended to assist developers to follow OWASP best practices.
+Typed security events for Node.js and TypeScript, based on the
+[OWASP Application Logging Vocabulary](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html).
 
-Currently, it implements the OWASP Cheat Sheet for [Application Logging Vocabulary](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html), a standard vocabulary for logging security events.
+The vocabulary gives every security-relevant event a standard name, level and set of fields.
+That makes logs comparable across services and lets a SIEM alert on the same terms everywhere.
+This package makes the vocabulary practical to use: typed events, the cheat sheet's level for each
+event, injection-safe values, and a small adapter for pino, winston, or any other logger.
 
-The intent is to simplify monitoring and alerting such that, assuming developers trap errors and log them using this vocabulary, monitoring and alerting would be improved by simply keying on these terms.
+**You can use any logger.** This package only builds the event string and picks the level.
 
-This logging standard would seek to define specific keywords which, when applied consistently across software, would allow groups to simply monitor for these events terms across all applications and respond quickly in the event of an attack.
-
-## Installation
+## Install
 
 ```bash
 npm install owasp
@@ -17,165 +19,143 @@ npm install owasp
 # bun install owasp
 ```
 
-## Usage
+## Quick start
 
-### Logging vocabulary
+```ts
+import { authn_login_fail, createSecurityLogger } from "owasp/vocab";
+import pino from "pino";
 
-Here is an example of how to use this package with [pino](https://github.com/pinojs/pino)
-and [Express](https://github.com/expressjs/express) to log authentication events.
+const security = createSecurityLogger(pino());
 
-> Authentication is a complex topic and this example is not intended to be used in production.
-> Use this as a baseline for how to use this package to log authentication events.
+security.emit(authn_login_fail(userId), { requestId }, "Login failed");
+// pino.warn({ requestId, event: "authn_login_fail:joebob1" }, "Login failed")
+```
 
-**You can use any logger you want!** This package simply provides a set of standard events to log.
+The event level comes from the cheat sheet: `INFO` events go to `info`, `WARN` to `warn`, and
+`CRITICAL` to `error` by default. Set `{ critical: "fatal" }` if you want pino's highest level.
+
+### Any other logger
+
+For a logger whose methods take `(message, meta)`, such as winston, pass a writer:
+
+```ts
+import { createSecurityLogger } from "owasp/vocab";
+import winston from "winston";
+
+const security = createSecurityLogger((level, record, message) => {
+  winston.log(level, message, record);
+});
+```
+
+Or skip the adapter entirely:
+
+```ts
+import { authn_login_fail } from "owasp/vocab";
+
+logger.warn({ event: authn_login_fail(userId) }, "Login failed");
+```
+
+### Levels
+
+`createSecurityLogger` uses the same map you can import directly:
+
+```ts
+import { EVENT_LEVELS, levelOf } from "owasp/vocab";
+
+levelOf("authn_login_fail:joebob1"); // "WARN"
+levelOf("upload_validation:file.png,clamav,FAILED"); // "CRITICAL"
+EVENT_LEVELS.authn_login_success; // "INFO"
+```
+
+## What you get
+
+- **The full vocabulary.** 57 typed events covering authentication, authorization, sessions,
+  input validation, malicious behavior, privilege changes, sensitive data, file uploads, MCP,
+  and system events.
+- **The level, in code.** No more reading the cheat sheet to decide between `warn` and `error`.
+- **Injection-safe values.** Commas, percent signs, newlines and other control characters are
+  percent-encoded so a user ID cannot forge a log line or break the event format.
+- **A tiny adapter.** Works with pino, console, and similar `(record, message)` loggers; a writer
+  callback covers the rest.
+- **Zero runtime dependencies.** Only the JavaScript runtime; nothing else in your supply chain.
+
+## Event format and safety
+
+Events use the format from the cheat sheet:
+
+```txt
+event:param1,param2,param3
+```
+
+Values are encoded before they are inserted:
+
+| Input      | Output        | Why                            |
+| ---------- | ------------- | ------------------------------ |
+| `a,b`      | `a%2Cb`       | `,` is the parameter delimiter |
+| `100%`     | `100%25`      | `%` is the escape character    |
+| `a\nb`     | `a%0Ab`       | Newlines can forge log lines   |
+| `a\u2028b` | `a%E2%80%A8b` | Unicode line separators        |
+
+Ordinary values such as user IDs, emails, IPs and file paths are unchanged. Decode with
+`decodeURIComponent` if you need the original value. `encodeValue` and `encodeList` are exported
+if you build custom events.
+
+Values are encoded, not redacted. **Never log secrets or sensitive personal data.** The
+[Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+covers what to log, what not to log, and how to protect the log pipeline.
+
+## Express example
 
 ```ts
 import { Router } from "express";
-// Alternatively,
-// import * as vocab from 'owasp/vocab';
-import { authn_login_fail, authn_login_fail_max, authn_login_success } from "owasp/vocab";
+import { authn_login_fail, authn_login_success, createSecurityLogger } from "owasp/vocab";
 
-import { logger as rootLogger } from "../logger.js";
+import { rootLogger } from "../logger.js";
 
 const router = Router();
 
-const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+router.post("/login", async (req, res) => {
+  const { userId, password } = req.body;
+  const security = createSecurityLogger(rootLogger.child({ requestId: req.requestId }));
 
-router.route("/login").post(async (req, res, next) => {
-  try {
-    const { userId, password } = req.body;
-
-    // Create a child logger to automatically include context in all logs
-    // Note, `requestId` is a custom property that is added to the request
-    // object by a middleware.
-    const logger = rootLogger.child({ userId, requestId: req.requestId });
-
-    if (!userId || !password || userId.length === 0 || password.length === 0) {
-      logger.warn(
-        {
-          // owasp/vocab provides a set of standard events to log.
-          // Use the `event` property to log the event.
-          // The result of this function is: `authn_login_fail:${userId}`
-          event: authn_login_fail(userId),
-        },
-        `User ${userId} login failed because username or password was not provided`,
-      );
-      return res.status(401).send("Invalid username or password.");
-    }
-
-    const user = await getUserById(userId);
-
-    if (!user) {
-      logger.warn(
-        {
-          event: authn_login_fail(userId),
-        },
-        `User ${user} login failed because user does not exist`,
-      );
-      return res.status(401).send("Invalid username or password.");
-    }
-    if (!checkPassword(user.password, password)) {
-      user.failedLoginAttempts++;
-
-      if (
-        user.failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS &&
-        user.lastFailedLoginAttempt > Date.now() - 5 * 60 * 1000
-      ) {
-        logger.warn(
-          {
-            event: authn_login_fail_max(userId, MAX_FAILED_LOGIN_ATTEMPTS),
-          },
-          `User ${userId} reached the login fail limit of ${MAX_FAILED_LOGIN_ATTEMPTS}`,
-        );
-        const lockReason = "maxretries";
-        logger.warn(
-          {
-            event: authn_login_lock(userId, lockReason),
-          },
-          `User ${userId} login locked because ${lockReason} exceeded`,
-        );
-        user.locked = true;
-        await user.save();
-        return res.status(429).send(
-          `You have reached the login fail limit of ${MAX_FAILED_LOGIN_ATTEMPTS} attempts.\
-                        Please wait 5 minutes and try again.`,
-        );
-      }
-      logger.warn(
-        {
-          event: authn_login_fail(userId),
-        },
-        `User ${user} login failed`,
-      );
-      await user.save();
-      return res.status(401).send("Invalid username or password.");
-    }
-    if (user.locked) {
-      logger.warn(
-        {
-          event: authn_login_fail(userId),
-        },
-        `User ${userId} login failed because user is locked`,
-      );
-      return res.status(401).send("Account is locked. Please contact support.");
-    }
-
-    if (user.failedLoginAttempts > 0) {
-      logger.info(
-        {
-          event: authn_login_successafterfail(userId, user.failedLoginAttempts),
-        },
-        `User ${userId} login successfully`,
-      );
-    } else {
-      logger.info(
-        {
-          event: authn_login_success(userId),
-        },
-        `User ${userId} login successfully`,
-      );
-    }
-
-    user.failedLoginAttempts = 0;
-    await user.save();
-
-    res.cookie("session", createSession(user));
-
-    const userResponse = toUserResponse(user);
-
-    return res.status(200).send(userResponse);
-  } catch (err) {
-    next(err);
+  const user = await getUserById(userId);
+  if (!user || !(await checkPassword(user.password, password))) {
+    security.emit(authn_login_fail(userId), { userId }, "Login failed");
+    return res.status(401).send("Invalid username or password.");
   }
+
+  security.emit(authn_login_success(userId), { userId }, "Login succeeded");
+  return res.status(200).send(toUserResponse(user));
 });
 
 export default router;
 ```
 
-> [!Tip]
-> The IntelliSense of `owasp/vocab` will help you to know which events are available, what level to log them at, and what properties to include.
+This is deliberately short. Authentication is complex; use it as a baseline, not a complete
+implementation.
+
+> [!TIP]
+> IntelliSense shows which events are available, what level to log them at, and which parameters
+> they take.
 > ![VSCode IntelliSense](https://raw.githubusercontent.com/quinnturner/owasp-js/main/docs/assets/authn_login_fail.png)
 
-> [!IMPORTANT]  
-> Logging events is not enough to secure your application. You should also monitor these events and take action when necessary.
-> [We have provided some example implementations using popular logging and alerting tools](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
+> [!IMPORTANT]
+> Logging events is not enough to secure an application. Monitor them and act when necessary.
+> [Example Datadog and Kibana queries are in the monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
 
-### DOM Utilities
+## Migrating from v2
 
-This package also provides a set of DOM utilities to help increase security.
+Version 3 is intentionally breaking:
 
-```ts
-import { openPopup } from "owasp/dom";
+- **`owasp/dom` is removed.** It had no users, and DOMPurify, helmet and the platform's
+  `noopener`/`noreferrer` support cover that ground. If you used `openPopup`, pass
+  `noopener,noreferrer` to `window.open` directly.
+- **Event values are percent-encoded.** Values containing `%`, `,`, control characters or Unicode
+  line separators now appear encoded. This is the log-injection fix; ordinary values are unchanged.
+- **`malicious_excess404` is now `malicious_excess_404`**, matching the cheat sheet's event
+  heading.
 
-function onClick() {
-  // Applies the following attributes to the window:
-  // * - `'noopener'`: Prevents the new window from having access to the originating window via `Window.opener`.
-  // * - `'noreferrer'`: Omits the `Referer` header and sets `noopener` to true.
-  // Subsequently, it resets the `opener` property of the new window to `null`.
-  // This prevents the new window from being able to navigate the originating window.
-  openPopup("https://example.com", "Window name", "width=200,height=200");
-}
-```
+The `owasp/vocab` import path and all event function names are otherwise unchanged.
 
 ## Contributing
 

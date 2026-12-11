@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * Tracking changes to objects to which there are access control restrictions can uncover attempt
  * to escalate privilege on those files by unauthorized users.
@@ -32,5 +34,5 @@ export function privilege_permissions_changed<
   TL extends string,
 >(userId: U, fileOrObject: F, fromLevel: FL, toLevel: TL) {
   // The space is intentional, based on the OWASP example.
-  return `privilege_permissions_changed:${userId}, ${fileOrObject},${fromLevel},${toLevel}` as const;
+  return `privilege_permissions_changed:${encodeValue(userId)}, ${encodeValue(fileOrObject)},${encodeValue(fromLevel)},${encodeValue(toLevel)}` as const;
 }

@@ -1,4 +1,5 @@
-import type { Join } from "type-fest";
+import { encodeList, encodeValue } from "./encode.js";
+import type { Join } from "./join.js";
 
 /**
  * When creating new users, logging the specifics of the user creation event is helpful,
@@ -45,11 +46,11 @@ export function user_created<
   A extends readonly string[],
 >(userId: U, newUserId: N, role: R, attributes?: A) {
   if (attributes === undefined) {
-    return `user_created:${userId},${newUserId},${role}` as const;
+    return `user_created:${encodeValue(userId)},${encodeValue(newUserId)},${encodeValue(role)}` as const;
   }
-  return `user_created:${userId},${newUserId},${role}:${
-    attributes.join(",") as Join<A, ",">
-  }` as const;
+  return `user_created:${encodeValue(userId)},${encodeValue(newUserId)},${encodeValue(role)}:${encodeList(
+    attributes,
+  )}` as const;
 }
 
 /**
@@ -97,11 +98,11 @@ export function user_updated<
   A extends readonly string[],
 >(userId: U, newUserId: N, role: R, attributes?: A) {
   if (attributes === undefined) {
-    return `user_updated:${userId},${newUserId},${role}` as const;
+    return `user_updated:${encodeValue(userId)},${encodeValue(newUserId)},${encodeValue(role)}` as const;
   }
-  return `user_updated:${userId},${newUserId},${role}:${
-    attributes.join(",") as Join<A, ",">
-  }` as const;
+  return `user_updated:${encodeValue(userId)},${encodeValue(newUserId)},${encodeValue(role)}:${encodeList(
+    attributes,
+  )}` as const;
 }
 
 /**
@@ -134,7 +135,7 @@ export function user_archived<
   U extends string | number | bigint,
   N extends string | number | bigint,
 >(userId: U, archivedUserId: N) {
-  return `user_archived:${userId},${archivedUserId}` as const;
+  return `user_archived:${encodeValue(userId)},${encodeValue(archivedUserId)}` as const;
 }
 
 /**
@@ -167,5 +168,5 @@ export function user_deleted<
   U extends string | number | bigint,
   N extends string | number | bigint,
 >(userId: U, deletedUserId: N) {
-  return `user_deleted:${userId},${deletedUserId}` as const;
+  return `user_deleted:${encodeValue(userId)},${encodeValue(deletedUserId)}` as const;
 }

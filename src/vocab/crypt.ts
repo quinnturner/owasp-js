@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * Failure to perform decryption could be simply due to a system error, or it may be related to authorization
  * failures where a user lacks permissions on the related data.
@@ -23,7 +25,7 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - crypt_decrypt_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#crypt_decrypt_failuserid)
  */
 export function crypt_decrypt_fail<U extends string | number | bigint>(userId: U) {
-  return `crypt_decrypt_fail:${userId}` as const;
+  return `crypt_decrypt_fail:${encodeValue(userId)}` as const;
 }
 
 /**
@@ -51,5 +53,5 @@ export function crypt_decrypt_fail<U extends string | number | bigint>(userId: U
  * @see [OWASP Logging Vocabulary Cheat Sheet - crypt_encrypt_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#crypt_encrypt_failuserid)
  */
 export function crypt_encrypt_fail<U extends string | number | bigint>(userId: U) {
-  return `crypt_encrypt_fail:${userId}` as const;
+  return `crypt_encrypt_fail:${encodeValue(userId)}` as const;
 }

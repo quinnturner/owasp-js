@@ -1,3 +1,5 @@
+import { encodeValue } from "./encode.js";
+
 /**
  * When a user reaches a part of the application out of sequence it may indicate intentional abuse of the business logic and should be tracked.
  *
@@ -22,5 +24,5 @@
  * @see [OWASP Logging Vocabulary Cheat Sheet - sequence_fail](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html#sequence_failuserid)
  */
 export function sequence_fail<U extends string | number | bigint>(userId: U) {
-  return `sequence_fail:${userId}` as const;
+  return `sequence_fail:${encodeValue(userId)}` as const;
 }
