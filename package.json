@@ -5,10 +5,14 @@
   "keywords": [
     "audit",
     "logging",
+    "nodejs",
+    "observability",
     "owasp",
     "pino",
     "security",
+    "security-logging",
     "siem",
+    "typescript",
     "winston"
   ],
   "homepage": "https://owasp.org/projects/owasp-js",
