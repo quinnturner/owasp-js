@@ -153,7 +153,7 @@ implementation.
 
 > [!IMPORTANT]
 > Logging events is not enough to secure an application. Monitor them and act when necessary.
-> [Example Datadog and Kibana queries are in the monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
+> [Validated queries and alert guidance for Datadog, Elastic, Splunk, Sentry Logs, New Relic, OpenTelemetry, Grafana Loki, and Sigma are in the monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md).
 
 ## Contributing
 
