@@ -83,4 +83,4 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
           RELEASE_DIST_TAG: ${{ needs.validate.outputs.dist-tag }}
-        run: npm stage publish "./owasp-${RELEASE_VERSION}.tgz" --tag "$RELEASE_DIST_TAG" --ignore-scripts
+        run: npm stage publish "./owasp-${RELEASE_VERSION}.tgz" --tag "$RELEASE_DIST_TAG" --provenance --ignore-scripts
