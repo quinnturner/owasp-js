@@ -136,8 +136,9 @@ covers what to log, what not to log, and how to protect the log pipeline.
 ## Express example
 
 See the [Express example](https://github.com/quinnturner/owasp-js/blob/main/docs/examples/express.md)
-for a login route that emits `authn_login_fail` and `authn_login_success` through pino. It is
-illustrative; authentication is more complex than a single route.
+for a login route that emits the authentication events for missing credentials, unknown users,
+wrong passwords, lockouts, success-after-failure, and session creation. It is illustrative;
+authentication is more complex than a single route.
 
 > [!IMPORTANT]
 > Logging events is not enough to secure an application. Monitor them and act when necessary.
