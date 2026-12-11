@@ -153,7 +153,9 @@ See [SECURITY.md](https://github.com/quinnturner/owasp-js/blob/main/SECURITY.md)
 
 ## Contributing
 
-Contributions are welcome!
+Contributions are welcome! See
+[CONTRIBUTING.md](https://github.com/quinnturner/owasp-js/blob/main/CONTRIBUTING.md) for setup and
+pull request expectations.
 
 ```bash
 bun install
