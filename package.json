@@ -11,7 +11,7 @@
     "siem",
     "winston"
   ],
-  "homepage": "https://github.com/quinnturner/owasp-js#readme",
+  "homepage": "https://owasp.org/projects/owasp-js",
   "bugs": {
     "url": "https://github.com/quinnturner/owasp-js/issues"
   },
