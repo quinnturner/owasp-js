@@ -1,4 +1,5 @@
 import { levelOf } from "./levels.js";
+import { formatSecurityDatetime } from "./record.js";
 
 type LogMethod = (record: Record<string, unknown>, message?: string) => void;
 type LogMethodName = "info" | "warn" | "error" | "fatal";
@@ -34,6 +35,15 @@ export type SecurityLoggerOptions = {
    * highest level.
    */
   critical?: "error" | "fatal";
+  /**
+   * When set, each emit includes the cheat sheet's `datetime`, `appid`, and `level` fields
+   * alongside your context and `event`.
+   */
+  appid?: string;
+  /**
+   * Clock used when `appid` is set. Defaults to `() => new Date()`. Useful in tests.
+   */
+  now?: () => Date;
 };
 
 const LEVEL_METHOD = { INFO: "info", WARN: "warn" } as const;
@@ -46,8 +56,8 @@ const LEVEL_METHOD = { INFO: "info", WARN: "warn" } as const;
  * import pino from "pino";
  * import { authn_login_fail, createSecurityLogger } from "owasp/vocab";
  *
- * const security = createSecurityLogger(pino());
- * security.emit(authn_login_fail(userId), { requestId }, "Login failed");
+ * const security = createSecurityLogger(pino(), { appid: "checkout-api" });
+ * security.emit(authn_login_fail("joebob1"), { source_ip: "203.0.113.7" }, "Login failed");
  * ```
  */
 export function createSecurityLogger(
@@ -67,13 +77,23 @@ export function createSecurityLogger(
         };
 
   return {
-    emit(event, context, message) {
+    emit(event, context = {}, message) {
       const level = levelOf(event);
       if (level === undefined) {
         throw new TypeError(`Unknown security event: ${event.split(":")[0]}`);
       }
       const method = level === "CRITICAL" ? critical : LEVEL_METHOD[level];
-      write(method, { ...context, event }, message ?? event);
+      const record: { event: string } & Record<string, unknown> =
+        options.appid === undefined
+          ? { ...context, event }
+          : {
+              datetime: formatSecurityDatetime(options.now?.() ?? new Date()),
+              appid: options.appid,
+              level,
+              ...context,
+              event,
+            };
+      write(method, record, message ?? event);
     },
   };
 }

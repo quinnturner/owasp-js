@@ -6,37 +6,38 @@ This guide covers the event record, alert design, and copy-paste recipes for pop
 
 ## 1. The event record
 
-The package emits the event string and whatever context you pass. After normalization, a record looks like this:
+Prefer emitting the cheat sheet record at the source. With `{ appid }` on `createSecurityLogger`,
+or with `createSecurityRecord`, a record looks like this:
 
 ```json
 {
-  "datetime": "2026-12-11T16:00:00Z",
+  "datetime": "2026-12-11T16:00:00.000Z",
   "appid": "checkout-api",
   "event": "authn_login_fail:joebob1",
   "level": "WARN",
-  "requestId": "4c682970-ef75-4605-93f2-ab7cf5316d83",
-  "user": { "id": "joebob1" },
-  "source": { "ip": "203.0.113.7" }
+  "source_ip": "203.0.113.7",
+  "requestId": "4c682970-ef75-4605-93f2-ab7cf5316d83"
 }
 ```
 
-For alerting, normalize it once in the pipeline:
+For alerting, normalize it once in the pipeline (or at emit time with `parseEvent`):
 
-| Field          | Source                                                              |
-| -------------- | ------------------------------------------------------------------- |
-| `event`        | Keep the full string from `owasp/vocab`.                            |
-| `event.name`   | The part before the first `:`.                                      |
-| `event.params` | Everything after the first `:`, split on `,`, then percent-decoded. |
-| `level`        | `levelOf(event)`.                                                   |
-| `requestId`    | Your request/correlation ID.                                        |
-| `user.id`      | The authenticated user, when there is one.                          |
-| `source.ip`    | The client IP, when there is one.                                   |
+| Field          | Source                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| `event`        | Keep the full string from `owasp/vocab`.                         |
+| `event.name`   | `parseEvent(event).name` — the part before the first `:`.        |
+| `event.params` | `parseEvent(event).params` — split on `,`, then percent-decoded. |
+| `level`        | Prefer the emitted `level`, or `levelOf(event)`.                 |
+| `requestId`    | Your request/correlation ID.                                     |
+| `source_ip`    | The client IP from the cheat sheet field, when there is one.     |
 
 Values are percent-encoded so a comma, percent sign, newline or control character cannot break the event format or forge a log line. Decode once; do not decode twice.
 
 `upload_validation` is the one conditional event: it is `INFO` for `PASSED`/`INCOMPLETE` and `CRITICAL` for `FAILED`. `levelOf("upload_validation:file.png,clamav,FAILED")` returns `CRITICAL`.
 
-If you can emit `event.name` and `event.params` as separate fields at the source, do that. Otherwise parse once in the log pipeline, not in every query.
+If you emit through OpenTelemetry, `toOtelLogRecord` already sets `owasp.event`, `owasp.event.name`,
+`owasp.event.params`, and `owasp.level` as scalar attributes. Otherwise parse once in the log
+pipeline, not in every query.
 
 ## 2. Severity and response
 

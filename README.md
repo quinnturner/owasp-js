@@ -23,6 +23,10 @@ injection-safe values, and a small adapter for the logger you already use.
   input validation, malicious behavior, privilege changes, sensitive data, file uploads, MCP,
   and system events.
 - **The level, in code.** No more reading the cheat sheet to decide between `warn` and `error`.
+- **The cheat sheet record.** `createSecurityRecord` builds `datetime`, `appid`, `event`, `level`,
+  and the optional request fields; `parseEvent` splits and decodes parameters for pipelines.
+- **OpenTelemetry without a dependency.** `toOtelLogRecord` maps a security record to a plain
+  object you can pass to `@opentelemetry/api-logs`.
 - **Injection-safe values.** Commas, percent signs, newlines and other control characters are
   percent-encoded so a user ID cannot forge a log line or break the event format.
 - **A tiny adapter.** Works with pino, bunyan, console, and similar `(record, message)` loggers;
@@ -47,15 +51,27 @@ project.
 import { authn_login_fail, createSecurityLogger } from "owasp/vocab";
 import pino from "pino";
 
-const security = createSecurityLogger(pino());
+const security = createSecurityLogger(pino(), { appid: "checkout-api" });
 
-security.emit(authn_login_fail("joebob1"), { requestId: "req-1" }, "Login failed");
-// pino.warn({ requestId: "req-1", event: "authn_login_fail:joebob1" }, "Login failed")
+security.emit(
+  authn_login_fail("joebob1"),
+  { requestId: "req-1", source_ip: "203.0.113.7" },
+  "Login failed",
+);
+// pino.warn({
+//   datetime: "2026-12-17T02:00:00.000Z",
+//   appid: "checkout-api",
+//   level: "WARN",
+//   requestId: "req-1",
+//   source_ip: "203.0.113.7",
+//   event: "authn_login_fail:joebob1",
+// }, "Login failed")
 ```
 
 `createSecurityLogger` picks the logger method from the cheat sheet's level: `INFO` goes to
 `info`, `WARN` to `warn`, and `CRITICAL` to `error` by default. Set `{ critical: "fatal" }` if you
-want pino's highest level. If you omit the message, the event string is used.
+want pino's highest level. Pass `{ appid }` to include `datetime`, `appid`, and `level` on every
+emit. If you omit the message, the event string is used.
 
 > [!TIP]
 > IntelliSense shows which events are available, what level to log them at, and which parameters
@@ -108,6 +124,50 @@ EVENT_LEVELS.authn_login_success; // "INFO"
 `EVENT_LEVELS.upload_validation` is a resolver function because the level depends on the status
 (`FAILED` is `CRITICAL`; otherwise `INFO`). Use `levelOf(event)` for the normalized level.
 
+## Security records and parsing
+
+```ts
+import { authn_login_fail, createSecurityRecord, parseEvent, toOtelLogRecord } from "owasp/vocab";
+
+const record = createSecurityRecord({
+  appid: "checkout-api",
+  event: authn_login_fail("joebob1"),
+  source_ip: "203.0.113.7",
+  description: "Login failed",
+});
+// { datetime, appid, event, level: "WARN", source_ip, description }
+
+parseEvent(record.event);
+// { name: "authn_login_fail", params: ["joebob1"] }
+```
+
+`createSecurityRecord` matches the cheat sheet's JSON shape. Use it when you build records
+yourself; use `{ appid }` on `createSecurityLogger` when you want the same fields on every emit.
+
+### OpenTelemetry
+
+No OpenTelemetry packages are required. Map a record, then pass it to your OTel logger:
+
+```ts
+import { logs } from "@opentelemetry/api-logs";
+import { authn_login_fail, createSecurityRecord, toOtelLogRecord } from "owasp/vocab";
+
+const otel = logs.getLogger("checkout-api");
+otel.emit(
+  toOtelLogRecord(
+    createSecurityRecord({
+      appid: "checkout-api",
+      event: authn_login_fail("joebob1"),
+      source_ip: "203.0.113.7",
+    }),
+    "Login failed",
+  ),
+);
+```
+
+Attributes are flat scalars under `owasp.*` (OTLP-safe). `owasp.level` keeps the cheat sheet
+value; CRITICAL maps to OTel ERROR severity.
+
 ## Event format and safety
 
 Events use the format from the cheat sheet:
@@ -143,7 +203,9 @@ authentication is more complex than a single route.
 > [!IMPORTANT]
 > Logging events is not enough to secure an application. Monitor them and act when necessary.
 > See the [monitoring guide](https://github.com/quinnturner/owasp-js/blob/main/docs/vocab-monitoring.md)
-> for validated queries and alert guidance.
+> for validated queries and alert guidance, and the
+> [OpenTelemetry example](https://github.com/quinnturner/owasp-js/blob/main/docs/examples/otel.md)
+> for OTLP attribute mapping.
 
 ## Security
 

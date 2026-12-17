@@ -9,6 +9,10 @@ const helpers = new Set([
   "encodeValue",
   "encodeList",
   "createSecurityLogger",
+  "parseEvent",
+  "createSecurityRecord",
+  "formatSecurityDatetime",
+  "toOtelLogRecord",
 ]);
 
 describe("EVENT_LEVELS", () => {

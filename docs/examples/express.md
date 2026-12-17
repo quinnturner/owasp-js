@@ -32,7 +32,7 @@ router.post("/login", async (req, res, next) => {
 
     // requestId is added to the request by your request-context middleware.
     const logger = rootLogger.child({ requestId: req.requestId });
-    const security = createSecurityLogger(logger);
+    const security = createSecurityLogger(logger, { appid: "netportal_auth" });
 
     if (!userId) {
       security.emit(input_validation_fail("userId", "unknown"), {}, "Login request missing userId");
