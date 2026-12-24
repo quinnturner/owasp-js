@@ -52,6 +52,14 @@ describe("levelOf", () => {
     expect(levelOf("not_a_real_event:value")).toBeUndefined();
   });
 
+  it("returns undefined for Object.prototype property names", () => {
+    expect(levelOf("toString")).toBeUndefined();
+    expect(levelOf("constructor")).toBeUndefined();
+    expect(levelOf("valueOf")).toBeUndefined();
+    expect(levelOf("hasOwnProperty")).toBeUndefined();
+    expect(levelOf("__proto__:value")).toBeUndefined();
+  });
+
   it("resolves the conditional level for upload_validation", () => {
     expect(levelOf("upload_validation:file.png,clamav,PASSED")).toBe("INFO");
     expect(levelOf("upload_validation:file.png,clamav,INCOMPLETE")).toBe("INFO");

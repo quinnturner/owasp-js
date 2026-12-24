@@ -103,9 +103,9 @@ export type SecurityEventName = keyof typeof EVENT_LEVELS;
 export function levelOf(event: string): SecurityLevel | undefined {
   const separator = event.indexOf(":");
   const name = separator === -1 ? event : event.slice(0, separator);
-  const rule = (EVENT_LEVELS as Record<string, LevelRule | undefined>)[name];
-  if (rule === undefined) {
+  if (!Object.hasOwn(EVENT_LEVELS, name)) {
     return undefined;
   }
+  const rule = (EVENT_LEVELS as Record<string, LevelRule>)[name];
   return typeof rule === "function" ? rule(event) : rule;
 }
