@@ -98,7 +98,7 @@ export function upload_stored<N extends string, T extends string>(filename: N, t
  * {
  * 	"datetime": "2019-01-01 00:00:00,000",
  * 	"appid": "foobar.netportal_auth",
- * 	"event": "upload_validation:filename,virusscan:FAILED",
+ * 	"event": "upload_validation:user_generated_content.png,virusscan,FAILED",
  * 	"level": "CRITICAL",
  * 	"description": "File user_generated_content.png FAILED virus scan and was purged",
  * 	"requestId": "46f449eb-bd37-43ef-a5a6-8d76d80b8975"
